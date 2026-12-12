@@ -48,6 +48,8 @@ public final class BlockedAppsActivity extends AppCompatActivity {
     private boolean permissionDialogShown;
     private int mode;
     private String storeKey;
+    private Set<String> systemPackages = new HashSet<>();
+    private boolean scanning;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -206,6 +208,13 @@ public final class BlockedAppsActivity extends AppCompatActivity {
                     binding.selectedCount.setText(getString(countStringRes(), pruned.size()));
                 }
                 adapter.submit(entries);
+                Set<String> system = new HashSet<>();
+                for (AppEntry entry : entries) {
+                    if (entry.systemApp) {
+                        system.add(entry.packageName);
+                    }
+                }
+                systemPackages = system;
                 binding.loading.setVisibility(View.GONE);
                 updateEmptyState();
             });
@@ -260,13 +269,42 @@ public final class BlockedAppsActivity extends AppCompatActivity {
         return entries;
     }
 
-    /** 「智能选择」只做追加：用户已经手动勾的不会被清掉。 */
+    /**
+     * 「智能选择」：后台扫描 APK 取证（包名 / 组件类名 / dex 类名），再追加到勾选。
+     *
+     * <p>只做追加，用户手动勾掉的不受影响；勾了「排除系统应用」时把系统应用从结果里剔掉。</p>
+     */
     private void selectMainlandApps() {
-        int added = adapter.selectMainland();
-        binding.selectedCount.setText(getString(countStringRes(), adapter.selectedCount()));
-        Toast.makeText(this, added > 0
-                ? getString(R.string.smart_select_added, added)
-                : getString(R.string.smart_select_none), Toast.LENGTH_SHORT).show();
+        if (scanning) {
+            return;
+        }
+        scanning = true;
+        binding.smartSelect.setEnabled(false);
+        binding.smartSelect.setText(R.string.smart_select_scanning_start);
+        Set<String> excludeSystem = binding.excludeSystem.isChecked()
+                ? new HashSet<>(systemPackages) : null;
+        executor.execute(() -> {
+            Set<String> found = ChinaAppScanner.scan(this, excludeSystem, (done, total) ->
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            binding.smartSelect.setText(
+                                    getString(R.string.smart_select_scanning, done, total));
+                        }
+                    }));
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                scanning = false;
+                binding.smartSelect.setEnabled(true);
+                binding.smartSelect.setText(R.string.smart_select_mainland);
+                int added = adapter.selectPackages(found);
+                binding.selectedCount.setText(getString(countStringRes(), adapter.selectedCount()));
+                Toast.makeText(this, added > 0
+                        ? getString(R.string.smart_select_added, added)
+                        : getString(R.string.smart_select_none), Toast.LENGTH_SHORT).show();
+            });
+        });
     }
 
     private int countStringRes() {

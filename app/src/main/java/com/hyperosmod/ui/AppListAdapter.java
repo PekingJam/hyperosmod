@@ -69,17 +69,17 @@ public final class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.Ho
     }
 
     /**
-     * 把「看起来是中国大陆应用」的条目追加进勾选，返回新增数量。
+     * 把一批包名追加进勾选，返回新增数量。
      *
      * <p>只做追加，不动用户已经手动勾掉的东西；排除系统应用时跳过系统应用。</p>
      */
-    public int selectMainland() {
+    public int selectPackages(Set<String> packages) {
         int added = 0;
         for (AppEntry entry : all) {
-            if (excludeSystem && entry.systemApp) {
+            if (!packages.contains(entry.packageName)) {
                 continue;
             }
-            if (!MainlandApps.isMainland(entry.packageName)) {
+            if (excludeSystem && entry.systemApp) {
                 continue;
             }
             if (selected.add(entry.packageName)) {

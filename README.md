@@ -138,6 +138,20 @@ Enhancement，但实现选的是两个更稳定的出口，不绑定 `Connectivi
 不到：要挡住这一类检测，需要把目标应用也在 LSPosed 里勾进作用域，模块会在该进程里改名
 `tun*` 接口。开关在「特权增强 → 伪装隧道网卡名」。
 
+#### 选择页的「智能选择大陆应用」
+
+不是只看包名。参照 sing-box-for-android 的识别方式做了三级取证，包名只是最容易命中的一级：
+
+1. **包名**：公司/产品前缀（腾讯、阿里、字节、美团、各家银行…）；
+2. **APK 组件**：用 `getPackageArchiveInfo` 读 Service/Activity/Receiver/Provider 的全类名再跑一遍前缀——马甲包的应用类名可能没特征，但推送/统计组件带着 SDK 包名；
+3. **dex 类名**：直接扫描 `classes*.dex` 的字节流，找 `Lcom/tencent/`、`Lcom/bytedance/`、`Lcom/umeng/`、
+   `Lcom/xiaomi/`（推送）、`Lcom/secneo/`（梆梆壳）、`Lcom/kiwisec/`（几维壳）这类指纹。
+   不引入 dex 解析库：分块读 + 重叠窗口做字节匹配，速度和内存都远好于完整解析。
+
+带 `firebase-` 条目的应用按 sing-box 的规则跳过（通常是国际版，内嵌大陆 SDK 只是统计插件）；
+Google / Microsoft / Apple / TikTok 在跳过名单里。扫描结果按「包名 + versionCode」缓存，装或更新
+应用后只重扫变化的部分；扫描在线程池里跑，按钮上显示进度。
+
 #### 配套的检测应用
 
 仓库里的 `:detector` 模块（包名 `com.hyperosmod.detector`）是一个独立的极简应用，只从第三方

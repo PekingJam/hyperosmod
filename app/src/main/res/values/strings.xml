@@ -180,6 +180,8 @@
     <string name="exclude_system_apps">排除系统应用</string>
     <string name="smart_select_added">已勾选 %1$d 个大陆应用</string>
     <string name="smart_select_none">没有识别到新的大陆应用，可以手动勾选</string>
+    <string name="smart_select_scanning_start">正在扫描 APK…</string>
+    <string name="smart_select_scanning">扫描中 %1$d/%2$d</string>
     <string name="filter_all">全部</string>
     <string name="filter_user">用户应用</string>
     <string name="filter_system">系统应用</string>
