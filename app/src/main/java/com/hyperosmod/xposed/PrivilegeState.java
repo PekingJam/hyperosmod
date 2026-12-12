@@ -102,7 +102,12 @@ final class PrivilegeState {
         return HookPrefs.getBoolean(Keys.PRIVILEGE_IFACE_RENAME, true);
     }
 
-    /** 把 tun0 映射成 wlan1 这种「像物理网卡」的名字；调用方已确认它是隧道网卡。 */
+    /**
+     * 把 tun0 映射成 wlan1 这种「像物理网卡」的名字。
+     *
+     * <p>前缀本身以数字结尾（例如用户写 {@code ap0}）时直接当前缀用，不再追加数字；
+     * 否则追加 1-4 之间一个由原名字决定的稳定数字。内核接口名上限 15 字节，超长会截断。</p>
+     */
     static String fakeInterfaceName(String original) {
         String prefix = HookPrefs.getString(Keys.PRIVILEGE_IFACE_PREFIX, "wlan");
         StringBuilder builder = new StringBuilder();
@@ -117,9 +122,16 @@ final class PrivilegeState {
         if (builder.length() == 0) {
             builder.append("wlan");
         }
-        // 用原接口名的哈希挑一个稳定的尾号：同一块 tun0 每次都映射到同一个假名字。
+        String base = builder.toString();
+        if (Character.isDigit(base.charAt(base.length() - 1))) {
+            return truncate(base, 15);
+        }
         int suffix = original == null ? 1 : Math.abs(original.hashCode() % 4) + 1;
-        return builder.append(suffix).toString();
+        return truncate(base + suffix, 15);
+    }
+
+    private static String truncate(String value, int max) {
+        return value.length() <= max ? value : value.substring(0, max);
     }
 
     /** PackageStateInternal / PackageSetting 之类的对象里取出包名。 */

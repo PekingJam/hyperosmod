@@ -61,6 +61,11 @@ final class PrivilegeHooks {
         hooks += hookLinkProperties();
         hooks += hookNetworkInfo();
         hooks += hookAppsFilter();
+        try {
+            new VpnInterfaceRename(xposed, classLoader).install();
+        } catch (Throwable t) {
+            Logs.w("privilege: kernel interface rename unavailable", t);
+        }
         Logs.i("privilege: installed " + hooks + " hook families in system_server");
     }
 

@@ -79,16 +79,6 @@ public final class ModuleEntry extends XposedModule {
                 Logs.e("Failed to install telephony hooks", t);
             }
         }
-        if (HookPrefs.getBoolean(com.hyperosmod.Keys.PRIVILEGE_ENABLED, false)
-                && HookPrefs.getBoolean(com.hyperosmod.Keys.PRIVILEGE_IFACE_RENAME, true)
-                && HookPrefs.getStringSet(com.hyperosmod.Keys.PRIVILEGE_TARGETS)
-                .contains(packageName)) {
-            try {
-                new NetworkInterfaceHooks(this, param.getClassLoader()).install();
-            } catch (Throwable t) {
-                Logs.e("Failed to install interface rename hooks", t);
-            }
-        }
         if ("com.miui.powerkeeper".equals(packageName)) {
             try {
                 new FcmPowerkeeperHooks(this, param.getClassLoader()).install();

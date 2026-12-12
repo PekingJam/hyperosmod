@@ -65,6 +65,9 @@ public final class Keys {
     public static final String PRIVILEGE_IFACE_RENAME = "privilege_iface_rename";
     public static final String PRIVILEGE_IFACE_PREFIX = "privilege_iface_prefix";
 
+    /** 应用选择页：勾选名单时是否排除系统应用（纯 UI 偏好）。 */
+    public static final String PICKER_EXCLUDE_SYSTEM = "picker_exclude_system";
+
     /** Preference key for one telephony field of SIM slot 0 or 1. */
     public static String telephony(String field, int slot) {
         return "telephony_" + field + "_" + slot;

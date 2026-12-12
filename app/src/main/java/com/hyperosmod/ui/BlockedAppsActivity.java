@@ -133,6 +133,15 @@ public final class BlockedAppsActivity extends AppCompatActivity {
             updateEmptyState();
         });
 
+        binding.excludeSystem.setChecked(Prefs.getBoolean(Keys.PICKER_EXCLUDE_SYSTEM, false));
+        adapter.setExcludeSystem(binding.excludeSystem.isChecked());
+        binding.excludeSystem.setOnCheckedChangeListener((button, checked) -> {
+            Prefs.setBoolean(Keys.PICKER_EXCLUDE_SYSTEM, checked);
+            adapter.setExcludeSystem(checked);
+            updateEmptyState();
+        });
+        binding.smartSelect.setOnClickListener(v -> selectMainlandApps());
+
         binding.clearAll.setOnClickListener(v -> confirmClearAll());
         binding.selectedCount.setText(getString(countStringRes(), adapter.selectedCount()));
         permissionMissing = !PermissionHelper.hasAppListAccess(this);
@@ -249,6 +258,15 @@ public final class BlockedAppsActivity extends AppCompatActivity {
             return collator.compare(left.label, right.label);
         });
         return entries;
+    }
+
+    /** 「智能选择」只做追加：用户已经手动勾的不会被清掉。 */
+    private void selectMainlandApps() {
+        int added = adapter.selectMainland();
+        binding.selectedCount.setText(getString(countStringRes(), adapter.selectedCount()));
+        Toast.makeText(this, added > 0
+                ? getString(R.string.smart_select_added, added)
+                : getString(R.string.smart_select_none), Toast.LENGTH_SHORT).show();
     }
 
     private int countStringRes() {

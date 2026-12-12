@@ -38,20 +38,20 @@
     <string name="group_privilege_summary">给选定应用隐藏 VPN 网络与代理痕迹</string>
     <string name="privilege_enabled_title">启用特权增强</string>
     <string name="privilege_enabled_summary">在系统进程里对选定应用隐藏 VPN 网络、代理应用与隧道网卡名</string>
-    <string name="privilege_targets_title">目标应用</string>
+    <string name="privilege_targets_title">要隐藏 VPN 的应用</string>
     <string name="privilege_targets_summary_zero">尚未选择需要隐藏 VPN 的应用</string>
     <string name="privilege_targets_summary">已对 %1$d 个应用隐藏</string>
     <string name="privilege_targets_picker_title">选择要隐藏 VPN 的应用</string>
-    <string name="privilege_hidden_apps_title">要隐藏的应用</string>
-    <string name="privilege_hidden_apps_summary_zero">尚未选择（代理客户端仍会出现在应用列表里）</string>
+    <string name="privilege_hidden_apps_title">要一并藏起来的代理应用</string>
+    <string name="privilege_hidden_apps_summary_zero">尚未选择：代理客户端仍会出现在目标应用的应用列表里</string>
     <string name="privilege_hidden_apps_summary">已对目标应用隐藏 %1$d 个应用</string>
-    <string name="privilege_hidden_apps_picker_title">选择要从目标应用眼里隐藏的应用</string>
+    <string name="privilege_hidden_apps_picker_title">选择要从目标应用眼里藏起来的代理应用</string>
     <string name="privilege_iface_rename_title">伪装隧道网卡名</string>
-    <string name="privilege_iface_rename_summary">把 tun0 这类接口名显示成 wlan1 之类；应用自己枚举网卡时需把该应用也勾进 LSPosed 作用域</string>
+    <string name="privilege_iface_rename_summary">在内核里把 tun0 改名为 wlan1 之类，任何应用枚举网卡都看不到 tun（不需要额外作用域）</string>
     <string name="privilege_iface_prefix_title">网卡名前缀</string>
     <string name="privilege_iface_prefix_value">%1$s（点击修改）</string>
     <string name="privilege_iface_prefix_dialog">网卡名前缀</string>
-    <string name="privilege_hint">需要在 LSPosed 中勾选 system 作用域；开关与名单改动即时生效，不用重启系统。</string>
+    <string name="privilege_hint">需要在 LSPosed 中勾选 system 作用域；开关与名单改动即时生效，不用重启系统。网卡改名在 VPN 建立时生效，已连着的 VPN 要重连一次。</string>
     <string name="privilege_scope_missing">system 作用域还没勾选，特权增强不会生效。请在 LSPosed 中勾选「系统框架」并重启设备。</string>
     <string name="section_tools">工具</string>
 
@@ -176,6 +176,10 @@
 
     <string name="app_picker_title">更新保护</string>
     <string name="search_hint">搜索应用名称或包名</string>
+    <string name="smart_select_mainland">智能选择大陆应用</string>
+    <string name="exclude_system_apps">排除系统应用</string>
+    <string name="smart_select_added">已勾选 %1$d 个大陆应用</string>
+    <string name="smart_select_none">没有识别到新的大陆应用，可以手动勾选</string>
     <string name="filter_all">全部</string>
     <string name="filter_user">用户应用</string>
     <string name="filter_system">系统应用</string>

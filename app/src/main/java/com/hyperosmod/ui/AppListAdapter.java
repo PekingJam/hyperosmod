@@ -32,6 +32,7 @@ public final class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.Ho
 
     private String query = "";
     private int filter = FILTER_ALL;
+    private boolean excludeSystem;
 
     public AppListAdapter(Set<String> initiallySelected, OnSelectionChanged listener) {
         this.selected = new HashSet<>(initiallySelected);
@@ -52,6 +53,44 @@ public final class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.Ho
     public void setFilter(int filter) {
         this.filter = filter;
         applyFilter();
+    }
+
+    /** 「排除系统应用」勾上后，列表与智能选择都不再包含系统应用。 */
+    public void setExcludeSystem(boolean excludeSystem) {
+        if (this.excludeSystem == excludeSystem) {
+            return;
+        }
+        this.excludeSystem = excludeSystem;
+        applyFilter();
+    }
+
+    public boolean isExcludeSystem() {
+        return excludeSystem;
+    }
+
+    /**
+     * 把「看起来是中国大陆应用」的条目追加进勾选，返回新增数量。
+     *
+     * <p>只做追加，不动用户已经手动勾掉的东西；排除系统应用时跳过系统应用。</p>
+     */
+    public int selectMainland() {
+        int added = 0;
+        for (AppEntry entry : all) {
+            if (excludeSystem && entry.systemApp) {
+                continue;
+            }
+            if (!MainlandApps.isMainland(entry.packageName)) {
+                continue;
+            }
+            if (selected.add(entry.packageName)) {
+                added++;
+            }
+        }
+        if (added > 0) {
+            listener.onSelectionChanged(new HashSet<>(selected));
+            notifyDataSetChanged();
+        }
+        return added;
     }
 
     public int visibleCount() {
@@ -89,6 +128,9 @@ public final class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.Ho
                 continue;
             }
             if (filter == FILTER_SYSTEM && !entry.systemApp) {
+                continue;
+            }
+            if (excludeSystem && entry.systemApp) {
                 continue;
             }
             if (!TextUtils.isEmpty(query)) {
