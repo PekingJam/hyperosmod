@@ -16,37 +16,11 @@ public final class Keys {
     public static final String KEYGUARD_NOTIFY_TARGETS = "keyguard_notify_targets";
     /** SystemUI: keep keyguard notifications after unlocking. */
     public static final String KEEP_NOTIFICATION = "keep_notification";
-    /** sing-box：磁贴长按打开应用时优先显示网页。 */
-    public static final String SINGBOX_TILE_WEB = "singbox_tile_web";
-    /** sing-box：网页面板地址（磁贴长按 / 面板里的「打开网页」都用它）。 */
-    public static final String SINGBOX_WEB_URL = "singbox_web_url";
-    /** sing-box：Clash 控制接口地址与密钥（原生面板用）。 */
-    public static final String SINGBOX_API_URL = "singbox_api_url";
-    public static final String SINGBOX_API_SECRET = "singbox_api_secret";
-    /** 通知栏常驻显示网速与当前节点。 */
-
-    /** sing-box：配置文件下载地址（面板里可改，脚本会自己记住）。 */
-    public static final String SINGBOX_CONFIG_URL = "singbox_config_url";
-    /** sing-box：WebDAV 云盘设置。 */
-    public static final String SINGBOX_WEBDAV_URL = "singbox_webdav_url";
-    public static final String SINGBOX_WEBDAV_USER = "singbox_webdav_user";
-    public static final String SINGBOX_WEBDAV_PASS = "singbox_webdav_pass";
-    public static final String SINGBOX_WEBDAV_PATH = "singbox_webdav_path";
-    /** 上传前是否把 JSON 压成一行，默认压。 */
-    public static final String SINGBOX_WEBDAV_MINIFY = "singbox_webdav_minify";
-
-    /** sing-box：WebView 缓存策略，0=默认 1=缓存优先 2=不走缓存。 */
-    public static final String SINGBOX_WEB_CACHE = "singbox_web_cache";
 
     /** 桌面（com.miui.home）：双击手势提示线直接锁屏。 */
     public static final String GESTURE_LINE_LOCK = "gesture_line_lock";
     /** SystemUI: override the Monet seed color. */
     public static final String CUSTOM_THEME_ENABLED = "custom_theme_enabled";
-    /**
-     * 允许安装/应用第三方主题：放行 miui.drm.DrmManager.isLegal 的 DRM 校验。
-     * 需要 system 与 com.android.thememanager 两个作用域。
-     */
-    public static final String ALLOW_THIRD_THEME = "allow_third_theme";
     /** SystemUI: ARGB seed color used when {@link #CUSTOM_THEME_ENABLED} is on. */
     public static final String CUSTOM_THEME_COLOR = "custom_theme_color";
     /** SystemUI: show seconds in the status bar clock. */

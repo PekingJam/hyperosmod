@@ -8,8 +8,4 @@
         android:id="@+id/tab_statusbar"
         android:icon="@drawable/ic_tab_statusbar"
         android:title="@string/tab_statusbar" />
-    <item
-        android:id="@+id/tab_singbox"
-        android:icon="@drawable/ic_singbox_tile"
-        android:title="@string/tab_singbox" />
 </menu>

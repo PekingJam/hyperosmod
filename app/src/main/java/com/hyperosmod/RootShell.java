@@ -1,4 +1,4 @@
-package com.hyperosmod.singbox;
+package com.hyperosmod;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -9,8 +9,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * 以 root 身份执行命令。
  *
- * <p>sing-box 管理与 hook 功能不同：它不是注入别的进程，而是在本应用里直接 {@code su -c}
- * 起子进程，所以要求用户在 root 管理器里给本应用授权。</p>
+ * <p>这是本应用自己起 {@code su -c} 子进程，不经过 hook，所以需要用户在 root 管理器里
+ * 给 HyperOS Mod 授权。</p>
  *
  * <p>读输出放在独立线程里、外层再按超时等待：{@code su} 拉起的后台进程有时会继承
  * stdout 管道不释放，直接在主流程里 readLine 会一直卡住，界面就永远停在「忙」的状态。</p>
@@ -84,21 +84,6 @@ public final class RootShell {
                 process.destroyForcibly();
             }
             return new Result(-2, "无法获取 root：" + t.getMessage());
-        }
-    }
-
-    /**
-     * 把一段脚本写进文件并执行。
-     *
-     * <p>用 {@code base64} 中转，避免引号、换行、中文在 {@code su -c} 的多层转义里被吃掉。</p>
-     */
-    public static Result execScript(String scriptBody, int timeoutSeconds) {
-        try {
-            String encoded = android.util.Base64.encodeToString(
-                    scriptBody.getBytes(StandardCharsets.UTF_8), android.util.Base64.NO_WRAP);
-            return exec("echo " + encoded + " | base64 -d | sh", timeoutSeconds);
-        } catch (Throwable t) {
-            return new Result(-2, "构造脚本失败：" + t.getMessage());
         }
     }
 }

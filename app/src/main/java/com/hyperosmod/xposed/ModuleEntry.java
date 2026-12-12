@@ -29,11 +29,6 @@ public final class ModuleEntry extends XposedModule {
             Logs.e("Failed to install update guard", t);
         }
         try {
-            new ThemeHooks(this, param.getClassLoader()).install(false);
-        } catch (Throwable t) {
-            Logs.e("Failed to install theme DRM hooks", t);
-        }
-        try {
             new FcmSystemHooks(this, param.getClassLoader()).install();
         } catch (Throwable t) {
             Logs.e("Failed to install FCM system hooks", t);
@@ -60,15 +55,6 @@ public final class ModuleEntry extends XposedModule {
                 new GestureLineHook(this, param.getClassLoader()).install();
             } catch (Throwable t) {
                 Logs.e("Failed to install gesture-line hooks", t);
-            }
-            return;
-        }
-        if ("com.android.thememanager".equals(packageName)) {
-            // 主题商店里没有其它功能，DRM 校验一律放行即可，范围可控。
-            try {
-                new ThemeHooks(this, param.getClassLoader()).install(true);
-            } catch (Throwable t) {
-                Logs.e("Failed to install theme manager DRM hooks", t);
             }
             return;
         }

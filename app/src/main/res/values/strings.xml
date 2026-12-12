@@ -48,19 +48,13 @@
 
     <string name="custom_theme_title">自定义主题色</string>
     <string name="custom_theme_summary">使用指定颜色生成 Monet 主题，而不是从壁纸取色</string>
-    <string name="allow_third_theme_title">允许安装第三方主题</string>
-    <string name="allow_third_theme_summary">跳过主题包的 DRM 权限校验，可导入、混搭、应用非小米官方签名的 .mtz（第三方主题 / 主题商店里的混合素材）</string>
-    <string name="allow_third_theme_scope_missing">主题商店（com.android.thememanager）还没加入本模块的 LSPosed 作用域，请在 LSPosed 里勾选后重启主题商店，否则导入第三方主题仍会被拒</string>
-    <string name="allow_third_theme_restart_hint">导入新主题前，建议先重启一次主题商店；应用第三方主题后若状态栏/图标没变，重启系统界面即可。</string>
     <string name="theme_color_title">主题颜色</string>
     <string name="theme_color_default">跟随壁纸</string>
     <string name="theme_color_restart_hint">修改后通常立即生效；若未生效，请重启系统界面。</string>
 
-
     <string name="gesture_line_lock_title">双击手势提示线锁屏</string>
     <string name="gesture_line_lock_summary">在全屏手势模式下双击底部那条提示线即可锁屏，不用再按电源键</string>
     <string name="gesture_line_lock_scope_missing">桌面（com.miui.home）还没加入本模块的 LSPosed 作用域，请在 LSPosed 里勾选「系统桌面」后重启桌面，否则此功能不会生效</string>
-
 
     <string name="clock_seconds_title">状态栏时钟显示秒</string>
     <string name="clock_seconds_summary">在状态栏时钟后追加秒数，按当前 12 / 24 小时制自动排版</string>
@@ -150,7 +144,7 @@
     <string name="open_lsposed_missing">没有找到 LSPosed 管理器</string>
 
     <string name="footer">HyperOS Mod v%1$s · LSPosed API 102</string>
-    <string name="footer_scope">静态作用域：系统框架、系统界面、主题商店、小米运动健康</string>
+    <string name="footer_scope">静态作用域：系统框架、系统界面、小米运动健康</string>
 
     <string name="color_picker_title">选择主题色</string>
     <string name="color_hue">色相</string>
@@ -172,183 +166,8 @@
     <string name="selected_count">已保护 %1$d 个应用</string>
     <string name="system_app_badge">系统</string>
     <string name="loading_apps">正在加载应用列表…</string>
-    <!-- sing-box -->
-    <string name="section_singbox">代理服务</string>
-    <string name="singbox_title">sing-box 管理</string>
-    <string name="singbox_summary">启动 / 停止 / 更新 / 配置</string>
-    <string name="singbox_web_title">网页面板</string>
-    <string name="singbox_tile_label">sing-box</string>
-    <string name="singbox_tile_no_root">无 root</string>
-    <string name="singbox_tile_running">运行中 · %1$s</string>
-    <string name="singbox_tile_stopped">已停止 · %1$s</string>
-    <string name="singbox_state_version">版本 %1$s · %2$s</string>
-    <string name="singbox_state_version_unknown">正在读取版本…</string>
-    <string name="singbox_state_running">运行中（PID %1$d）</string>
-    <string name="singbox_state_stopped">未运行</string>
-    <string name="singbox_state_ready">已获得 root 权限</string>
-    <string name="singbox_state_no_root">未获得 root 权限，请在 root 管理器里给本应用授权</string>
-    <string name="singbox_channel_stable">正式版</string>
-    <string name="singbox_channel_beta">测试版</string>
-    <string name="singbox_section_control">服务控制</string>
-    <string name="singbox_section_version">版本管理</string>
-    <string name="singbox_section_config">配置文件</string>
-    <string name="singbox_section_web">网页面板</string>
-    <string name="singbox_section_output">输出</string>
-    <string name="singbox_start">启动</string>
-    <string name="singbox_stop">停止</string>
-    <string name="singbox_restart">重启</string>
-    <string name="singbox_update">更新到当前通道最新版</string>
-    <string name="singbox_switch">正式版 ⇄ 测试版 互切</string>
-    <string name="singbox_rollback">回退 / 安装历史版本</string>
-    <string name="singbox_config_hint">配置下载地址（http/https）</string>
-    <string name="singbox_config_apply">下载并应用配置</string>
-    <string name="singbox_config_bad_url">地址必须以 http:// 或 https:// 开头</string>
-    <string name="singbox_web_hint">网页地址（磁贴长按会打开这里）</string>
-    <string name="singbox_web_tile_switch">磁贴长按进入网页面板</string>
-    <string name="singbox_web_open">打开网页</string>
-    <string name="singbox_web_no_url">还没有设置网页地址</string>
-    <string name="singbox_web_refresh">刷新</string>
-    <string name="singbox_web_cache_cycle">切换缓存策略</string>
-    <string name="singbox_web_clear_cache">清除缓存</string>
-    <string name="singbox_web_to_panel">返回管理面板</string>
-    <string name="singbox_web_cache_changed">缓存策略：%1$s</string>
-    <string name="singbox_web_cache_cleared">缓存已清除</string>
-    <string name="singbox_web_cache_default">默认</string>
-    <string name="singbox_web_cache_prefer">缓存优先</string>
-    <string name="singbox_web_cache_off">不走缓存</string>
-    <string name="singbox_output_running">▶ %1$s …</string>
-    <string name="singbox_output_done">✔ %1$s 结束（%2$s）</string>
-    <string name="singbox_output_ok">成功</string>
-    <string name="singbox_no_release">没有取到可用的版本列表</string>
-    <string name="singbox_singbox_running_summary">运行中 · %1$s · PID %2$d</string>
-    <string name="singbox_singbox_stopped_summary">已停止 · 版本 %1$s</string>
     <string name="tab_statusbar">状态栏</string>
     <string name="tab_system">系统</string>
-    <string name="tab_singbox">sing-box</string>
-    <string name="singbox_segment_manage">管理</string>
-    <string name="tab_web">面板</string>
-    <string name="singbox_already_latest">已是最新版本 %1$s，无需更新</string>
-    <string name="singbox_downgrade_confirm">本地是 %1$s，服务器上是 %2$s。继续会降级安装，确定吗？</string>
-    <string name="singbox_downgrade_title">降级安装</string>
-    <string name="singbox_tab_control">控制</string>
-    <string name="singbox_tab_version">版本</string>
-    <string name="singbox_tab_config">设置</string>
-    <string name="singbox_autostart">开机自动运行</string>
-    <string name="singbox_autostart_hint">%1$s · %2$s</string>
-    <string name="singbox_autostart_unsupported">当前 root 框架不支持 service.d（需要 Magisk / KernelSU / APatch）</string>
-    <string name="singbox_version_hint">新版本会先试跑一次，跑不起来自动恢复旧版；服务运行中更新会自动重启。</string>
-    <!-- sing-box 一级/二级 -->
-    <string name="singbox_entry_version">版本管理</string>
-    <string name="singbox_entry_version_summary">更新、切换正式版与测试版、回退历史版本</string>
-    <string name="singbox_entry_config">配置文件</string>
-    <string name="singbox_entry_config_summary">订阅地址、在线编辑、校验与云盘上传</string>
-    <string name="singbox_section_more">更多设置</string>
-    <!-- 网页面板（WebView）与服务控制按钮 -->
-    <string name="panel_web_loading">正在加载面板…</string>
-    <string name="panel_web_error">打不开面板页面：%1$s\n\n请确认本地面板已经在跑，端口没写错。</string>
-    <string name="panel_update">更新</string>
-    <string name="panel_update_title">更新 sing-box</string>
-    <string name="panel_update_message">更新到当前通道的最新版？服务在运行时会自动重启。</string>
-    <string name="panel_update_ok">开始更新</string>
-    <string name="panel_version_entry">版本</string>
-    <string name="panel_current_none">等待控制接口…</string>
 
-    <string name="panel_current">%1$s · %2$s</string>
-    <string name="panel_traffic_idle">↑ 0 B/s   ↓ 0 B/s</string>
-    <string name="panel_stats_idle">总上传 — · 总下载 — · 连接 —</string>
-    <string name="panel_stats">总上传 %1$s · 总下载 %2$s · 连接 %3$d</string>
-    <string name="panel_traffic">↑ %1$s   ↓ %2$s</string>
-    <string name="panel_refresh">刷新</string>
-    <string name="panel_test_all">全部测速</string>
-    <string name="panel_test_group">测速</string>
-    <string name="panel_group_count">%1$d 个</string>
-    <string name="panel_group_count_pair">%1$d/%2$d</string>
-    <string name="panel_empty">还没有可用数据</string>
-    <string name="panel_not_configured">还没填写控制接口地址，去「sing-box → 配置文件 → 控制接口」里设置</string>
-    <string name="panel_no_groups">控制接口没有返回任何代理分组</string>
-    <string name="panel_unreachable">连不上控制接口：%1$s</string>
-    <string name="panel_version">控制接口 %1$s</string>
-    <string name="panel_backend_checking">正在连接控制接口…</string>
-    <string name="panel_backend_ok">已连接 · %1$s</string>
-    <string name="panel_backend_connected">已连接</string>
-    <string name="panel_backend_failed">未连接 · %1$s</string>
-    <string name="panel_backend_unconfigured">未配置控制接口地址</string>
-    <string name="panel_session_waiting">连接数据暂不可用</string>
-    <string name="panel_session_meta">%1$d 个活跃连接 · ↑ %2$s ↓ %3$s</string>
-    <string name="panel_connections">连接</string>
-    <string name="conn_title">活动连接</string>
-    <string name="conn_sort_speed">按下载速度</string>
-    <string name="conn_sort_download">按已下载流量</string>
-    <string name="conn_empty">当前没有活动连接</string>
-    <string name="conn_summary">共 %3$d 条 · 累计 ↓ %1$s ↑ %2$s</string>
-    <string name="conn_row_traffic">%1$s · ↓ %2$s ↑ %3$s</string>
-    <string name="panel_testing">测速中…</string>
-    <string name="panel_timeout">超时</string>
-    <string name="panel_select_failed">切换失败：%1$s</string>
-    <string name="singbox_api_section">控制接口</string>
-    <string name="singbox_api_url">接口地址（默认 http://127.0.0.1:9090）</string>
-    <string name="singbox_api_secret">密钥 secret（没设就留空）</string>
-    <string name="singbox_log_title">日志</string>
-    <string name="singbox_log_empty">还没有输出</string>
-    <string name="singbox_log_copy">复制</string>
-    <string name="singbox_log_clear">清空</string>
-    <string name="singbox_log_copied">日志已复制</string>
-    <string name="singbox_web_apply">应用地址</string>
-    <string name="singbox_web_edit_hint">网页地址</string>
-
-    <!-- 配置页 -->
-    <string name="singbox_config_subscribe">订阅地址</string>
-    <string name="singbox_config_edit">编辑配置文件</string>
-    <string name="singbox_config_edit_summary">支持 JSON 校验、格式化与语法高亮</string>
-    <string name="singbox_webdav">云盘上传（WebDAV）</string>
-    <string name="singbox_webdav_summary">把 config.json 上传到你的 WebDAV 云盘</string>
-    <string name="singbox_webdav_url">服务器地址（https://dav.example.com/dav）</string>
-    <string name="singbox_webdav_user">用户名</string>
-    <string name="singbox_webdav_pass">密码 / 应用密码</string>
-    <string name="singbox_webdav_path">远端路径（如 singbox/config.json）</string>
-    <string name="singbox_webdav_upload">上传当前配置</string>
-    <string name="singbox_webdav_minify">上传前压缩 JSON</string>
-    <string name="singbox_webdav_minify_hint">默认开启：压成单行，体积更小，仍可直接当配置用；关掉则按文件原样上传</string>
-    <string name="singbox_webdav_uploaded">已上传（%1$s → %2$s）</string>
-    <string name="singbox_webdav_test">测试连接</string>
-    <string name="singbox_webdav_saved">云盘设置已保存</string>
-    <string name="singbox_webdav_missing">请先把服务器地址和用户名填好</string>
-
-    <!-- 编辑器 -->
-    <string name="editor_title">编辑配置文件</string>
-    <string name="editor_validate">校验</string>
-    <string name="editor_format">格式化</string>
-    <string name="editor_save">保存</string>
-    <string name="editor_upload">上传云盘</string>
-    <string name="editor_reload">重新载入</string>
-    <string name="editor_find">查找替换</string>
-    <string name="editor_goto">跳到行</string>
-    <string name="editor_find_hint">查找内容</string>
-    <string name="editor_replace_hint">替换为（留空则只查找）</string>
-    <string name="editor_find_next">下一个</string>
-    <string name="editor_find_prev">上一个</string>
-    <string name="editor_find_close">关闭</string>
-    <string name="editor_replace">替换</string>
-    <string name="editor_find_count">%1$d/%2$d</string>
-    <string name="editor_replace_all">全部替换</string>
-    <string name="editor_not_found">没有找到匹配内容</string>
-    <string name="editor_replaced">已替换 %1$d 处</string>
-    <string name="editor_goto_hint">输入行号</string>
-    <string name="editor_line_invalid">行号超出范围</string>
-    <string name="editor_rewrapped">已按窗口宽度重新排版</string>
-    <string name="editor_minify">压缩</string>
-    <string name="editor_minified">已压缩为单行</string>
-    <string name="editor_loading">正在读取 /data/local/tmp/box/config.json …</string>
-    <string name="editor_loaded">已载入，共 %1$d 行</string>
-    <string name="editor_valid">JSON 格式正确</string>
-    <string name="editor_invalid">第 %1$d 行第 %2$d 列：%3$s</string>
-    <string name="editor_saved">已保存到 config.json</string>
-    <string name="editor_save_failed">保存失败：%1$s</string>
-    <string name="editor_format_done">已格式化</string>
-    <string name="editor_hint_misspell">是不是想写 %1$s ？</string>
-    <string name="editor_check_ok">sing-box 校验通过</string>
-    <string name="editor_check_failed">sing-box 校验未通过：
-%1$s</string>
 </resources>
-
 

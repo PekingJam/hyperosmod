@@ -4,15 +4,12 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.text.TextUtils;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -20,17 +17,13 @@ import com.hyperosmod.App;
 import com.hyperosmod.BuildConfig;
 import com.hyperosmod.Keys;
 import com.hyperosmod.R;
+import com.hyperosmod.RootShell;
 import com.hyperosmod.data.Prefs;
 import com.hyperosmod.databinding.ActivityMainBinding;
 import com.hyperosmod.databinding.RowSwitchBinding;
-import com.hyperosmod.singbox.SingBoxFragment;
-import com.hyperosmod.singbox.TileEntryActivity;
-import com.hyperosmod.singbox.PanelFragment;
 
 import java.util.Locale;
 import java.util.Set;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -67,19 +60,10 @@ public final class MainActivity extends AppCompatActivity {
 
         installSwipeNavigation();
 
-        binding.tabSingboxMode.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
-            @Override public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab tab) {
-                showSingboxSegment(tab.getPosition());
-            }
-            @Override public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab tab) { }
-            @Override public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab tab) { }
-        });
-
         binding.bottomNav.setOnItemSelectedListener(item -> {
             showPage(item.getItemId());
             return true;
         });
-        routeFromIntent(getIntent());
 
         binding.footer.setText(getString(R.string.footer, BuildConfig.VERSION_NAME));
         binding.footerStatusbar.setText(getString(R.string.footer, BuildConfig.VERSION_NAME));
@@ -101,27 +85,10 @@ public final class MainActivity extends AppCompatActivity {
         super.onStop();
     }
 
-    /** 从磁贴长按进来时，按 extra 直接落到对应 tab；正常启动则停在状态栏。 */
-    private void routeFromIntent(Intent intent) {
-        int tab = intent == null ? -1
-                : intent.getIntExtra(TileEntryActivity.EXTRA_TAB, -1);
-        int target;
-        boolean web = tab == TileEntryActivity.TAB_WEB;
-        if (web || tab == TileEntryActivity.TAB_PANEL) {
-            target = R.id.tab_singbox;
-        } else {
-            target = R.id.tab_system;
-        }
-        binding.bottomNav.setSelectedItemId(target);
-        // 底部 tab 选中是异步的，等它就位后再切分段，否则会被 showPage 的默认分段覆盖。
-        binding.bottomNav.post(() -> selectSingboxSegment(web ? SEGMENT_WEB : SEGMENT_MANAGE));
-    }
-
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        routeFromIntent(intent);
     }
 
     @Override
@@ -159,31 +126,7 @@ public final class MainActivity extends AppCompatActivity {
 
     /** 以 root 执行一条命令，返回退出码是否为 0。 */
     private static boolean runRoot(String command) {
-        try {
-            Process process = Runtime.getRuntime().exec(new String[]{"su", "-c", command});
-            return process.waitFor() == 0;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    private boolean isInstalled(String packageName) {
-        try {
-            getPackageManager().getApplicationInfo(packageName, 0);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    private String appLabel(String packageName) {
-        try {
-            return getPackageManager()
-                    .getApplicationLabel(getPackageManager().getApplicationInfo(packageName, 0))
-                    .toString();
-        } catch (Throwable t) {
-            return packageName;
-        }
+        return RootShell.exec(command, 15).ok();
     }
 
     @Override
@@ -192,67 +135,28 @@ public final class MainActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    /** sing-box 页内的两段：管理（控制/版本/配置入口）与网页面板。 */
-    private static final int SEGMENT_MANAGE = 0;
-    private static final int SEGMENT_WEB = 1;
-
-    /**
-     * 底部导航：状态栏 / 系统 共用滚动区；sing-box 页里再分「管理 / 网页面板」两段，
-     * 首次切到某一段时才创建对应 fragment，避免启动时就把 WebView 和 root 调用拉起来。
-     */
+    /** 底部导航：状态栏 / 系统 共用同一个滚动区，只切换内容容器。 */
     private void showPage(int itemId) {
-        boolean scroll = itemId == R.id.tab_statusbar || itemId == R.id.tab_system;
-        binding.scrollContent.setVisibility(scroll ? View.VISIBLE : View.GONE);
         binding.pageStatusbar.setVisibility(
                 itemId == R.id.tab_statusbar ? View.VISIBLE : View.GONE);
         binding.pageSystem.setVisibility(itemId == R.id.tab_system ? View.VISIBLE : View.GONE);
-        binding.pageSingbox.setVisibility(itemId == R.id.tab_singbox ? View.VISIBLE : View.GONE);
-        if (itemId == R.id.tab_singbox) {
-            com.google.android.material.tabs.TabLayout.Tab tab =
-                    binding.tabSingboxMode.getTabAt(binding.tabSingboxMode.getSelectedTabPosition());
-            showSingboxSegment(tab == null ? SEGMENT_MANAGE : tab.getPosition());
-        }
         binding.scrollContent.scrollTo(0, 0);
-    }
-
-    private void selectSingboxSegment(int segment) {
-        com.google.android.material.tabs.TabLayout.Tab tab = binding.tabSingboxMode.getTabAt(segment);
-        if (tab != null) {
-            tab.select();
-        } else {
-            showSingboxSegment(segment);
-        }
-    }
-
-    /** 只切内容容器，不重建已存在的 fragment：面板里的 WebView 不会因为来回切而重新加载。 */
-    private void showSingboxSegment(int segment) {
-        boolean web = segment == SEGMENT_WEB;
-        binding.containerSingbox.setVisibility(web ? View.GONE : View.VISIBLE);
-        binding.containerPanel.setVisibility(web ? View.VISIBLE : View.GONE);
-        if (web) {
-            ensureFragment(R.id.container_panel, PanelFragment::new, "panel");
-            notifyPanelVisible();
-        } else {
-            ensureFragment(R.id.container_singbox, SingBoxFragment::new, "singbox");
-        }
     }
 
     // ───────────────────────── 左右滑动切 tab ─────────────────────────
 
     /** 一级 tab 的顺序，横滑时按这个数组前后走。 */
-    private static final int[] TAB_ORDER = {R.id.tab_system, R.id.tab_statusbar, R.id.tab_singbox};
+    private static final int[] TAB_ORDER = {R.id.tab_system, R.id.tab_statusbar};
     private static final float SWIPE_MIN_VELOCITY = 900f;      // px/s，太慢当成拖拽
     private GestureDetector swipeDetector;
-    private boolean touchStartedInPanel;
 
     /**
      * 在 Activity 的 dispatch 层识别横滑，不拦截事件（照常下发给子 View），
-     * 所以列表照样能上下滚、面板照样能滚、TabLayout 照样能点。
+     * 所以列表照样能上下滚。
      */
     private void installSwipeNavigation() {
         final float density = getResources().getDisplayMetrics().density;
-        final int minDistance = (int) (density * 72);       // 普通页面：72dp
-        final int panelDistance = (int) (density * 150);    // 网页面板：150dp，避免和网页横向拖动打架
+        final int minDistance = (int) (density * 72);       // 72dp
         swipeDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onFling(MotionEvent down, MotionEvent up, float velocityX, float velocityY) {
@@ -261,8 +165,7 @@ public final class MainActivity extends AppCompatActivity {
                 }
                 float dx = up.getX() - down.getX();
                 float dy = up.getY() - down.getY();
-                float required = touchStartedInPanel ? panelDistance : minDistance;
-                if (Math.abs(dx) < required) {
+                if (Math.abs(dx) < minDistance) {
                     return false;
                 }
                 // 竖直分量大于横向的三分之二，说明是在滚页面，不是切 tab
@@ -285,23 +188,9 @@ public final class MainActivity extends AppCompatActivity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         if (swipeDetector != null) {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                touchStartedInPanel = isInside(event.getRawX(), event.getRawY(), binding.containerPanel);
-            }
             swipeDetector.onTouchEvent(event);
         }
         return super.dispatchTouchEvent(event);
-    }
-
-    /** 触点是否落在某个 View 上（统一用屏幕坐标比较，避开窗口/状态栏偏移）。 */
-    private static boolean isInside(float rawX, float rawY, View view) {
-        if (view == null || view.getVisibility() != View.VISIBLE || view.getWidth() == 0) {
-            return false;
-        }
-        int[] location = new int[2];
-        view.getLocationOnScreen(location);
-        return rawX >= location[0] && rawX <= location[0] + view.getWidth()
-                && rawY >= location[1] && rawY <= location[1] + view.getHeight();
     }
 
     private int currentTabIndex() {
@@ -314,15 +203,8 @@ public final class MainActivity extends AppCompatActivity {
         return 0;
     }
 
-    /** 往左滑：下一个；sing-box 页里先管理 → 网页面板。 */
+    /** 往左滑：下一个。 */
     private void goNextPage() {
-        if (binding.bottomNav.getSelectedItemId() == R.id.tab_singbox) {
-            if (binding.containerPanel.getVisibility() != View.VISIBLE) {
-                selectSingboxSegment(SEGMENT_WEB);
-                return;
-            }
-            return;                       // 已经在最后一段，不再往后
-        }
         int next = currentTabIndex() + 1;
         if (next < TAB_ORDER.length) {
             binding.bottomNav.setSelectedItemId(TAB_ORDER[next]);
@@ -330,13 +212,8 @@ public final class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** 往右滑：上一个；sing-box 页里先网页面板 → 管理。 */
+    /** 往右滑：上一个。 */
     private void goPreviousPage() {
-        if (binding.bottomNav.getSelectedItemId() == R.id.tab_singbox
-                && binding.containerPanel.getVisibility() == View.VISIBLE) {
-            selectSingboxSegment(SEGMENT_MANAGE);
-            return;
-        }
         int previous = currentTabIndex() - 1;
         if (previous >= 0) {
             binding.bottomNav.setSelectedItemId(TAB_ORDER[previous]);
@@ -346,8 +223,7 @@ public final class MainActivity extends AppCompatActivity {
 
     /** 轻微的横向滑入动画：direction 1 = 从右边进来，-1 = 从左边进来。 */
     private void slideIn(int direction) {
-        View page = binding.scrollContent.getVisibility() == View.VISIBLE
-                ? binding.scrollContent : binding.pageSingbox;
+        View page = binding.scrollContent;
         float offset = getResources().getDisplayMetrics().density * 36 * direction;
         page.animate().cancel();
         page.setTranslationX(offset);
@@ -355,28 +231,7 @@ public final class MainActivity extends AppCompatActivity {
         page.animate().translationX(0f).alpha(1f).setDuration(170).start();
     }
 
-    /** 面板页每次被切过来时通知一次：它自己决定要不要自动跑全量测速。 */
-    private void notifyPanelVisible() {
-        FragmentManager manager = getSupportFragmentManager();
-        manager.executePendingTransactions();
-        Fragment panel = manager.findFragmentByTag("panel");
-        if (panel instanceof PanelFragment) {
-            ((PanelFragment) panel).onTabVisible();
-        }
-    }
-
-    private void ensureFragment(int containerId, java.util.function.Supplier<Fragment> factory,
-                                String tag) {
-        FragmentManager manager = getSupportFragmentManager();
-        if (manager.findFragmentByTag(tag) != null) {
-            return;
-        }
-        manager.beginTransaction()
-                .add(containerId, factory.get(), tag)
-                .commitAllowingStateLoss();
-    }
-
-    /** 「系统」一级页只放入口，具体开关都在分组页里，和 sing-box 页保持同一套结构。 */
+    /** 「系统」一级页只放入口，具体开关都在分组页里。 */
     private void bindGroupRows() {
         bindGroup(binding.rowGroupLock, R.string.section_lockscreen,
                 R.string.group_lock_summary, GroupSettingsActivity.GROUP_LOCK);
@@ -402,17 +257,6 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void bindThemeRows() {
-        bindSwitch(binding.rowAllowThirdTheme, Keys.ALLOW_THIRD_THEME,
-                R.string.allow_third_theme_title, R.string.allow_third_theme_summary);
-        binding.rowAllowThirdTheme.switchView.setOnCheckedChangeListener((button, checked) -> {
-            Prefs.setBoolean(Keys.ALLOW_THIRD_THEME, checked);
-            // 主题商店不在作用域里时，导入校验发生在它自己进程，光开开关没用——当场提示。
-            if (checked && !App.isInScope("com.android.thememanager")) {
-                Toast.makeText(this, R.string.allow_third_theme_scope_missing,
-                        Toast.LENGTH_LONG).show();
-            }
-        });
-
         bindSwitch(binding.rowCustomTheme, Keys.CUSTOM_THEME_ENABLED,
                 R.string.custom_theme_title, R.string.custom_theme_summary);
         binding.rowCustomTheme.switchView.setOnCheckedChangeListener((button, checked) -> {
@@ -478,10 +322,6 @@ public final class MainActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.grant_permission, (dialog, which) ->
                         PermissionHelper.openDndAccessSettings(this))
                 .show();
-    }
-
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     private void bindSwitch(RowSwitchBinding row, String key, int title, int summary) {
@@ -561,7 +401,7 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         executor.execute(() -> {
-            final boolean granted = com.hyperosmod.singbox.RootShell.hasRoot();
+            final boolean granted = RootShell.hasRoot();
             runOnUiThread(() -> {
                 rootChecking.set(false);
                 rootGranted = granted;
