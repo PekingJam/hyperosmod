@@ -37,6 +37,8 @@ public final class BlockedAppsActivity extends AppCompatActivity {
     public static final int MODE_TELEPHONY_TARGETS = 1;
     public static final int MODE_FCM_TARGETS = 2;
     public static final int MODE_KEYGUARD_NOTIFY_TARGETS = 4;
+    public static final int MODE_PRIVILEGE_TARGETS = 5;
+    public static final int MODE_PRIVILEGE_HIDDEN_APPS = 6;
 
     private ActivityBlockedAppsBinding binding;
     private AppListAdapter adapter;
@@ -65,6 +67,12 @@ public final class BlockedAppsActivity extends AppCompatActivity {
             case MODE_KEYGUARD_NOTIFY_TARGETS:
                 storeKey = Keys.KEYGUARD_NOTIFY_TARGETS;
                 break;
+            case MODE_PRIVILEGE_TARGETS:
+                storeKey = Keys.PRIVILEGE_TARGETS;
+                break;
+            case MODE_PRIVILEGE_HIDDEN_APPS:
+                storeKey = Keys.PRIVILEGE_HIDDEN_APPS;
+                break;
             default:
                 storeKey = Keys.BLOCKED_PACKAGES;
                 break;
@@ -81,6 +89,10 @@ public final class BlockedAppsActivity extends AppCompatActivity {
             titleRes = R.string.fcm_targets_picker_title;
         } else if (mode == MODE_KEYGUARD_NOTIFY_TARGETS) {
             titleRes = R.string.keyguard_notify_targets_picker_title;
+        } else if (mode == MODE_PRIVILEGE_TARGETS) {
+            titleRes = R.string.privilege_targets_picker_title;
+        } else if (mode == MODE_PRIVILEGE_HIDDEN_APPS) {
+            titleRes = R.string.privilege_hidden_apps_picker_title;
         } else {
             titleRes = R.string.app_picker_title;
         }

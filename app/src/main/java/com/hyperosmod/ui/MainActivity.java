@@ -243,6 +243,8 @@ public final class MainActivity extends AppCompatActivity {
                 R.string.group_telephony_summary, GroupSettingsActivity.GROUP_TELEPHONY);
         bindGroup(binding.rowGroupFcm, R.string.section_fcm,
                 R.string.group_fcm_summary, GroupSettingsActivity.GROUP_FCM);
+        bindGroup(binding.rowGroupPrivilege, R.string.section_privilege,
+                R.string.group_privilege_summary, GroupSettingsActivity.GROUP_PRIVILEGE);
     }
 
     private void bindGroup(com.hyperosmod.databinding.RowAppsBinding row, int title,
@@ -369,6 +371,8 @@ public final class MainActivity extends AppCompatActivity {
         pruneOne(Keys.BLOCKED_PACKAGES);
         pruneOne(Keys.TELEPHONY_TARGETS);
         pruneOne(Keys.FCM_TARGETS);
+        pruneOne(Keys.PRIVILEGE_TARGETS);
+        pruneOne(Keys.PRIVILEGE_HIDDEN_APPS);
     }
 
     private void pruneOne(String key) {

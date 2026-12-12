@@ -7,7 +7,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.util.TypedValue;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -39,6 +42,7 @@ public final class GroupSettingsActivity extends AppCompatActivity {
     public static final String GROUP_TELEPHONY = "telephony";
     public static final String GROUP_FCM = "fcm";
     public static final String GROUP_FITNESS = "fitness";
+    public static final String GROUP_PRIVILEGE = "privilege";
 
     private ActivityGroupSettingsBinding binding;
     private LayoutInflater inflater;
@@ -68,6 +72,9 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         } else if (GROUP_FITNESS.equals(group)) {
             binding.toolbar.setTitle(R.string.section_mifitness);
             buildFitness();
+        } else if (GROUP_PRIVILEGE.equals(group)) {
+            binding.toolbar.setTitle(R.string.section_privilege);
+            buildPrivilege();
         } else {
             binding.toolbar.setTitle(R.string.section_lockscreen);
             buildLockScreen();
@@ -78,10 +85,13 @@ public final class GroupSettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         UiUtils.applySystemBars(this);
-        if (GROUP_FITNESS.equals(getIntent().getStringExtra(EXTRA_GROUP))) {
+        String group = getIntent().getStringExtra(EXTRA_GROUP);
+        if (GROUP_FITNESS.equals(group)) {
             updateFitnessRow();
-        } else if (GROUP_LOCK.equals(getIntent().getStringExtra(EXTRA_GROUP))) {
+        } else if (GROUP_LOCK.equals(group)) {
             updateKeyguardNotifyRow();
+        } else if (GROUP_PRIVILEGE.equals(group)) {
+            updatePrivilegeRows();
         }
     }
 
@@ -259,6 +269,106 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         } else {
             fitnessRow.summary.setText(R.string.dnd_permission_missing);
         }
+    }
+
+    // ==================================================================================
+
+    private RowAppsBinding privilegeTargetsRow;
+    private RowAppsBinding privilegeHiddenAppsRow;
+    private RowAppsBinding privilegePrefixRow;
+
+    private void buildPrivilege() {
+        ViewSettingsCardBinding card = card();
+        RowSwitchBinding enabled = addSwitch(card, Keys.PRIVILEGE_ENABLED,
+                R.string.privilege_enabled_title, R.string.privilege_enabled_summary, false);
+        enabled.switchView.setOnCheckedChangeListener((button, checked) -> {
+            Prefs.setBoolean(Keys.PRIVILEGE_ENABLED, checked);
+            if (checked && !App.isInScope("system")) {
+                Toast.makeText(this, R.string.privilege_scope_missing, Toast.LENGTH_LONG).show();
+            }
+        });
+        privilegeTargetsRow = addEntry(card, R.string.privilege_targets_title,
+                summaryOfPrivilegeTargets(), v -> {
+                    Intent intent = new Intent(this, BlockedAppsActivity.class);
+                    intent.putExtra(BlockedAppsActivity.EXTRA_MODE,
+                            BlockedAppsActivity.MODE_PRIVILEGE_TARGETS);
+                    startActivity(intent);
+                });
+        privilegeHiddenAppsRow = addEntry(card, R.string.privilege_hidden_apps_title,
+                summaryOfPrivilegeHiddenApps(), v -> {
+                    Intent intent = new Intent(this, BlockedAppsActivity.class);
+                    intent.putExtra(BlockedAppsActivity.EXTRA_MODE,
+                            BlockedAppsActivity.MODE_PRIVILEGE_HIDDEN_APPS);
+                    startActivity(intent);
+                });
+        addSwitch(card, Keys.PRIVILEGE_IFACE_RENAME,
+                R.string.privilege_iface_rename_title,
+                R.string.privilege_iface_rename_summary, true);
+        privilegePrefixRow = addEntry(card, R.string.privilege_iface_prefix_title,
+                prefixSummary(), v -> showPrefixDialog());
+
+        TextView hint = new TextView(this);
+        int padding = (int) (getResources().getDisplayMetrics().density * 16);
+        hint.setPadding(padding, padding / 2, padding, padding / 2);
+        hint.setText(R.string.privilege_hint);
+        hint.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        TypedValue secondary = new TypedValue();
+        if (getTheme().resolveAttribute(
+                com.google.android.material.R.attr.colorOnSurfaceVariant, secondary, true)) {
+            hint.setTextColor(secondary.data);
+        }
+        binding.container.addView(hint);
+    }
+
+    private void updatePrivilegeRows() {
+        if (privilegeTargetsRow != null) {
+            privilegeTargetsRow.summary.setText(summaryOfPrivilegeTargets());
+        }
+        if (privilegeHiddenAppsRow != null) {
+            privilegeHiddenAppsRow.summary.setText(summaryOfPrivilegeHiddenApps());
+        }
+        if (privilegePrefixRow != null) {
+            privilegePrefixRow.summary.setText(prefixSummary());
+        }
+    }
+
+    private String summaryOfPrivilegeTargets() {
+        Set<String> targets = Prefs.getStringSet(Keys.PRIVILEGE_TARGETS);
+        return targets.isEmpty() ? getString(R.string.privilege_targets_summary_zero)
+                : getString(R.string.privilege_targets_summary, targets.size());
+    }
+
+    private String summaryOfPrivilegeHiddenApps() {
+        Set<String> hidden = Prefs.getStringSet(Keys.PRIVILEGE_HIDDEN_APPS);
+        return hidden.isEmpty() ? getString(R.string.privilege_hidden_apps_summary_zero)
+                : getString(R.string.privilege_hidden_apps_summary, hidden.size());
+    }
+
+    private String prefixSummary() {
+        return getString(R.string.privilege_iface_prefix_value,
+                Prefs.getString(Keys.PRIVILEGE_IFACE_PREFIX, "wlan"));
+    }
+
+    /** 前缀只允许字母、数字、下划线；非法字符直接过滤，空则回到默认值。 */
+    private void showPrefixDialog() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setText(Prefs.getString(Keys.PRIVILEGE_IFACE_PREFIX, "wlan"));
+        input.setSelection(input.getText().length());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.privilege_iface_prefix_dialog)
+                .setView(input)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    String raw = input.getText() == null ? "" : input.getText().toString();
+                    String cleaned = raw.replaceAll("[^A-Za-z0-9_]", "");
+                    if (cleaned.isEmpty()) {
+                        cleaned = "wlan";
+                    }
+                    Prefs.setString(Keys.PRIVILEGE_IFACE_PREFIX, cleaned);
+                    updatePrivilegeRows();
+                })
+                .show();
     }
 
     // ==================================================================================

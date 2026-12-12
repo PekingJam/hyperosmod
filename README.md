@@ -117,6 +117,37 @@ HyperOS 会阻止 GCM/FCM 广播唤醒处于 stopped 状态的应用，日志中
 
 选择一个模板会同时填充 SIM 1 / SIM 2，可继续手动修改；也可以把 SIM 1 复制到 SIM 2。只对“目标应用”中勾选的应用生效。
 
+### 特权增强（隐藏 VPN / 代理痕迹）
+
+在 `system_server` 里对**选定的应用**隐藏「手机正在走 VPN / 代理」这件事。思路参考
+[sing-box-for-android](https://github.com/SagerNet/sing-box-for-android) 的 Privileged
+Enhancement，但实现选的是两个更稳定的出口，不绑定 `ConnectivityService` 的内部方法：
+
+| 出口 | 处理内容 |
+| --- | --- |
+| `NetworkCapabilities#writeToParcel` | 去掉 `TRANSPORT_VPN`、补上 `NOT_VPN`、清空 `VpnTransportInfo` / underlying networks / ownerUid |
+| `LinkProperties#writeToParcel` | `tun0` → `wlan1`（前缀可改）这类接口名替换，路由里的网卡名一起改，去掉指向本机的代理 |
+| `NetworkInfo#writeToParcel` | `TYPE_VPN` 改报成 `TYPE_WIFI` |
+| `AppsFilterBase#shouldFilterApplication` | 让选中的代理客户端（sing-box / Clash 等）从目标应用的应用列表里消失 |
+
+因为都在 binder 出口上判定 `Binder.getCallingUid()`，所以只影响被勾选的目标应用，系统自己和其它
+应用看到的网络信息不变；设置走本模块既有的远程 SharedPreferences，开关与名单改动即时生效，
+不用重启系统。
+
+「应用自己枚举网卡」（`NetworkInterface.getNetworkInterfaces()`）读的是内核，system_server 管
+不到：要挡住这一类检测，需要把目标应用也在 LSPosed 里勾进作用域，模块会在该进程里改名
+`tun*` 接口。开关在「特权增强 → 伪装隧道网卡名」。
+
+#### 配套的检测应用
+
+仓库里的 `:detector` 模块（包名 `com.hyperosmod.detector`）是一个独立的极简应用，只从第三方
+应用的视角报告能看到什么：VPN 传输、NetworkInfo 类型、LinkProperties 网卡名、网络接口枚举、
+系统代理、指定包名是否可见。
+
+检测逻辑刻意不放进本模块的管理界面：那里跑着 LSPosed 连接与 root 检测，容易把「界面看起来
+正常」误当成「钩子生效」。验证顺序是：开着代理 → 检测应用显示「检测到」→ 把检测应用加入
+「特权增强 → 目标应用」并打开开关 → 回检测应用点「重新检测」，相关项变成「未检测到」即生效。
+
 ### 界面适配
 
 - 应用使用透明状态栏/导航栏，并根据浅色/深色主题自动切换状态栏图标颜色；
@@ -146,6 +177,7 @@ com.miui.powerkeeper
 - 使用 Passkey 修复：勾选 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner`；
 - 使用电话/SIM 伪装：**必须额外勾选你要测试的目标应用**（例如你自己的 APK 或其包名），否则模块不会加载到该应用进程；
 - 使用 FCM 修复：勾选 `system`、`com.miui.powerkeeper`，并在“推送目标应用”里选择应用。
+- 使用特权增强：勾选 `system`；若还要挡住「应用自己枚举网卡」，把目标应用也一起勾选。
 
 ## 环境要求
 
@@ -252,13 +284,17 @@ app/src/main/
 │       ├── MiFitnessHooks.java      # 小米运动健康勿扰同步
 │       ├── TelephonyHooks.java      # 电话 / SIM 信息伪装
 │       ├── FcmSystemHooks.java      # FCM 广播 / 自启动 / 通知限制
-│       └── FcmPowerkeeperHooks.java # 电源管理中的 GMS 限制
+│       ├── FcmPowerkeeperHooks.java # 电源管理中的 GMS 限制
+│       ├── PrivilegeHooks.java      # 特权增强：隐藏 VPN / 代理痕迹
+│       ├── PrivilegeState.java      # 目标 uid / 隐藏包 / 假网卡名判定
+│       └── NetworkInterfaceHooks.java # 目标应用进程内的网卡名伪装
 ├── java/io/github/howard20181/hyperpasskey/ # Passkey 修复（来自 HyperPasskey）
 └── resources/META-INF/xposed/
     ├── module.prop                  # API 102 / 手动作用域
     ├── java_init.list               # 两个入口：ModuleEntry + PasskeyHook
     └── scope.list                   # 推荐作用域
 hiddenapi-stubs/                     # HyperPasskey 使用的隐藏 API 编译桩
+detector/                            # 独立的 VPN / 代理痕迹检测应用（com.hyperosmod.detector）
 ```
 
 ## 实现说明

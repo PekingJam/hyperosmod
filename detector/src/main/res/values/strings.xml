@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detector_app_name">VPN 检测</string>
+    <string name="detector_title">VPN / 代理痕迹检测</string>
+    <string name="detector_intro">这个应用只做一件事：从第三方应用的视角，检查能不能看出手机正在走 VPN 或代理。把它加进 HyperOS Mod「特权增强 → 目标应用」里，再回来点「重新检测」，就能验证隐藏是否生效。</string>
+    <string name="detector_probe_hint">要检查的包名（代理客户端）</string>
+    <string name="detector_run">重新检测</string>
+    <string name="detector_copy">复制报告</string>
+    <string name="detector_copied">报告已复制</string>
+</resources>

@@ -55,6 +55,16 @@ public final class Keys {
     public static final String FCM_TARGETS = "fcm_targets";
     public static final String FCM_KEEP_NOTIFICATION = "fcm_keep_notification";
 
+    /** 特权增强：在 system_server 里给选定应用隐藏 VPN / 代理痕迹。 */
+    public static final String PRIVILEGE_ENABLED = "privilege_enabled";
+    /** Set&lt;String&gt; 需要被隐藏 VPN 的目标应用。 */
+    public static final String PRIVILEGE_TARGETS = "privilege_targets";
+    /** Set&lt;String&gt; 需要从目标应用眼里消失的代理应用（sing-box / Clash 等）。 */
+    public static final String PRIVILEGE_HIDDEN_APPS = "privilege_hidden_apps";
+    /** 把 tun/ppp 接口名改成以 {@link #PRIVILEGE_IFACE_PREFIX} 开头的普通网卡名。 */
+    public static final String PRIVILEGE_IFACE_RENAME = "privilege_iface_rename";
+    public static final String PRIVILEGE_IFACE_PREFIX = "privilege_iface_prefix";
+
     /** Preference key for one telephony field of SIM slot 0 or 1. */
     public static String telephony(String field, int slot) {
         return "telephony_" + field + "_" + slot;

@@ -34,6 +34,25 @@
     <string name="group_update_summary">阻止应用自动更新，并选择要保护的应用</string>
     <string name="group_telephony_summary">伪装电话与 SIM 信息，选择生效的应用</string>
     <string name="group_fcm_summary">修复 HyperOS 下的 FCM 推送延迟与丢失</string>
+    <string name="section_privilege">特权增强</string>
+    <string name="group_privilege_summary">给选定应用隐藏 VPN 网络与代理痕迹</string>
+    <string name="privilege_enabled_title">启用特权增强</string>
+    <string name="privilege_enabled_summary">在系统进程里对选定应用隐藏 VPN 网络、代理应用与隧道网卡名</string>
+    <string name="privilege_targets_title">目标应用</string>
+    <string name="privilege_targets_summary_zero">尚未选择需要隐藏 VPN 的应用</string>
+    <string name="privilege_targets_summary">已对 %1$d 个应用隐藏</string>
+    <string name="privilege_targets_picker_title">选择要隐藏 VPN 的应用</string>
+    <string name="privilege_hidden_apps_title">要隐藏的应用</string>
+    <string name="privilege_hidden_apps_summary_zero">尚未选择（代理客户端仍会出现在应用列表里）</string>
+    <string name="privilege_hidden_apps_summary">已对目标应用隐藏 %1$d 个应用</string>
+    <string name="privilege_hidden_apps_picker_title">选择要从目标应用眼里隐藏的应用</string>
+    <string name="privilege_iface_rename_title">伪装隧道网卡名</string>
+    <string name="privilege_iface_rename_summary">把 tun0 这类接口名显示成 wlan1 之类；应用自己枚举网卡时需把该应用也勾进 LSPosed 作用域</string>
+    <string name="privilege_iface_prefix_title">网卡名前缀</string>
+    <string name="privilege_iface_prefix_value">%1$s（点击修改）</string>
+    <string name="privilege_iface_prefix_dialog">网卡名前缀</string>
+    <string name="privilege_hint">需要在 LSPosed 中勾选 system 作用域；开关与名单改动即时生效，不用重启系统。</string>
+    <string name="privilege_scope_missing">system 作用域还没勾选，特权增强不会生效。请在 LSPosed 中勾选「系统框架」并重启设备。</string>
     <string name="section_tools">工具</string>
 
     <string name="keyguard_notify_enabled_title">锁屏通知白名单</string>
