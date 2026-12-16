@@ -153,16 +153,6 @@ public final class GroupSettingsActivity extends AppCompatActivity {
 
     private void buildLockScreen() {
         ViewSettingsCardBinding card = card();
-        RowSwitchBinding gesture = addSwitch(card, Keys.GESTURE_LINE_LOCK,
-                R.string.gesture_line_lock_title, R.string.gesture_line_lock_summary, false);
-        // 手势提示线的触摸判定在桌面进程，桌面没进作用域时这个开关等于没开。
-        gesture.switchView.setOnCheckedChangeListener((button, checked) -> {
-            Prefs.setBoolean(Keys.GESTURE_LINE_LOCK, checked);
-            if (checked && !App.isInScope("com.miui.home")) {
-                Toast.makeText(this, R.string.gesture_line_lock_scope_missing,
-                        Toast.LENGTH_LONG).show();
-            }
-        });
         RowSwitchBinding keyguardNotify = addSwitch(card, Keys.KEYGUARD_NOTIFY_TARGETS_ENABLED,
                 R.string.keyguard_notify_enabled_title, R.string.keyguard_notify_enabled_summary,
                 false);

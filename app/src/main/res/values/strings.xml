@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HyperOS Mod</string>
-    <string name="xposed_description">锁屏通知白名单、解锁后保留通知、自定义主题色、时钟显秒，并阻止指定应用被更新。</string>
+    <string name="xposed_description">锁屏通知白名单、解锁后保留通知、自定义主题色，并阻止指定应用被更新。</string>
 
     <string name="status_title">模块状态</string>
     <string name="status_active">已连接 LSPosed</string>
@@ -23,13 +23,12 @@
 
     <string name="section_lockscreen">系统界面 · 锁屏</string>
     <string name="section_theme">系统界面 · 主题</string>
-    <string name="section_statusbar">系统界面 · 状态栏</string>
     <string name="section_updates">应用更新保护</string>
     <string name="section_mifitness">小米运动健康</string>
     <string name="section_telephony">电话 / SIM 信息</string>
     <string name="section_fcm">FCM 推送修复</string>
     <string name="section_system_group">系统功能</string>
-    <string name="group_lock_summary">双击手势提示线锁屏、锁屏通知白名单、保留通知</string>
+    <string name="group_lock_summary">锁屏通知白名单、解锁后保留通知</string>
     <string name="group_fitness_summary">小米运动健康免打扰同步与权限</string>
     <string name="group_update_summary">阻止应用自动更新，并选择要保护的应用</string>
     <string name="group_telephony_summary">伪装电话与 SIM 信息，选择生效的应用</string>
@@ -70,13 +69,6 @@
     <string name="theme_color_title">主题颜色</string>
     <string name="theme_color_default">跟随壁纸</string>
     <string name="theme_color_restart_hint">修改后通常立即生效；若未生效，请重启系统界面。</string>
-
-    <string name="gesture_line_lock_title">双击手势提示线锁屏</string>
-    <string name="gesture_line_lock_summary">在全屏手势模式下双击底部那条提示线即可锁屏，不用再按电源键</string>
-    <string name="gesture_line_lock_scope_missing">桌面（com.miui.home）还没加入本模块的 LSPosed 作用域，请在 LSPosed 里勾选「系统桌面」后重启桌面，否则此功能不会生效</string>
-
-    <string name="clock_seconds_title">状态栏时钟显示秒</string>
-    <string name="clock_seconds_summary">在状态栏时钟后追加秒数，按当前 12 / 24 小时制自动排版</string>
 
     <string name="block_updates_title">阻止应用更新</string>
     <string name="block_updates_summary">在系统安装阶段拒绝所选应用的更新，安装新应用不受影响</string>
@@ -191,7 +183,7 @@
     <string name="selected_count">已保护 %1$d 个应用</string>
     <string name="system_app_badge">系统</string>
     <string name="loading_apps">正在加载应用列表…</string>
-    <string name="tab_statusbar">状态栏</string>
+    <string name="tab_statusbar">界面</string>
     <string name="tab_system">系统</string>
 
 </resources>

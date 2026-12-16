@@ -27,14 +27,6 @@
 
 > 主题色修改后，模块会通知 SystemUI 重新计算主题，通常立即生效；如果没有生效，可以点击应用内的“重启系统界面”按钮（需要 Root），或手动重启 SystemUI。
 
-### 系统界面 · 状态栏
-
-| 功能 | 说明 |
-| --- | --- |
-| 状态栏时钟显示秒 | 在状态栏时钟后追加秒数，按当前 12 / 24 小时制自动排版。 |
-
-> 状态栏相关功能只有「时钟显秒」这一项。关闭开关会立刻还原成官方样式，不需要重启系统界面。
-
 ### 应用更新保护
 
 在应用内选择需要保护的应用后，模块会在 `system_server` 的 `InstallPackageHelper` 准备安装阶段拒绝这些应用的**更新**：
@@ -84,6 +76,8 @@ HyperOS 会阻止 GCM/FCM 广播唤醒处于 stopped 状态的应用，日志中
 - Hook `com.miui.securitycenter` 与 `com.xiaomi.scanner` 的相关逻辑；
 - 使用 DexKit 定位 HyperOS 混淆后的方法，需要设备为 **arm64-v8a**。
 
+> 该功能没有开关，属于常驻 Hook：只要 LSPosed 作用域包含 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner` 就会自动生效。
+>
 > 该功能通常还需要开启基础 Google 服务（GMS）。
 
 ### 电话 / SIM 信息伪装
@@ -185,7 +179,7 @@ com.miui.powerkeeper
 
 建议按需勾选：
 
-- 使用锁屏/主题色/时钟显秒：勾选 `com.android.systemui`；
+- 使用锁屏/主题色：勾选 `com.android.systemui`；
 - 使用应用更新保护：勾选 `system`；
 - 使用运动健康勿扰同步：勾选 `com.mi.health`（旧版另加 `com.xiaomi.wearable`）；
 - 使用 Passkey 修复：勾选 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner`；

@@ -17,14 +17,10 @@ public final class Keys {
     /** SystemUI: keep keyguard notifications after unlocking. */
     public static final String KEEP_NOTIFICATION = "keep_notification";
 
-    /** 桌面（com.miui.home）：双击手势提示线直接锁屏。 */
-    public static final String GESTURE_LINE_LOCK = "gesture_line_lock";
     /** SystemUI: override the Monet seed color. */
     public static final String CUSTOM_THEME_ENABLED = "custom_theme_enabled";
     /** SystemUI: ARGB seed color used when {@link #CUSTOM_THEME_ENABLED} is on. */
     public static final String CUSTOM_THEME_COLOR = "custom_theme_color";
-    /** SystemUI: show seconds in the status bar clock. */
-    public static final String CLOCK_SECONDS = "status_bar_clock_seconds";
 
     /** system_server: reject updates of the packages in {@link #BLOCKED_PACKAGES}. */
     public static final String BLOCK_UPDATES_ENABLED = "block_updates_enabled";

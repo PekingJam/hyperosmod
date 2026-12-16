@@ -55,7 +55,6 @@ public final class MainActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
 
         bindThemeRows();
-        bindStatusBarRows();
         bindGroupRows();
 
         installSwipeNavigation();
@@ -279,12 +278,6 @@ public final class MainActivity extends AppCompatActivity {
         });
     }
 
-    /** 状态栏只剩「时钟显秒」。 */
-    private void bindStatusBarRows() {
-        bindSwitch(binding.rowClockSeconds, Keys.CLOCK_SECONDS,
-                R.string.clock_seconds_title, R.string.clock_seconds_summary);
-    }
-
     private void checkPermissions() {
         if (!PermissionHelper.hasAppListAccess(this)) {
             if (!appListPromptShown) {
@@ -342,8 +335,6 @@ public final class MainActivity extends AppCompatActivity {
     private void refreshAll() {
         binding.rowCustomTheme.switchView.setChecked(
                 Prefs.getBoolean(Keys.CUSTOM_THEME_ENABLED, false));
-        binding.rowClockSeconds.switchView.setChecked(
-                Prefs.getBoolean(Keys.CLOCK_SECONDS, false));
 
         updateThemeRow();
         pruneUninstalledTargets();
