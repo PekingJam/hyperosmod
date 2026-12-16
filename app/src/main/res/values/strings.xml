@@ -35,6 +35,13 @@
     <string name="group_fcm_summary">修复 HyperOS 下的 FCM 推送延迟与丢失</string>
     <string name="section_privilege">特权增强</string>
     <string name="group_privilege_summary">给选定应用隐藏 VPN 网络与代理痕迹</string>
+    <string name="passkey_status_title">HyperOS Passkey 修复</string>
+    <string name="passkey_status_summary">修复凭据管理入口不显示、Passkey 无法使用（常驻，无需开关）</string>
+    <string name="passkey_status_running">运行中</string>
+    <string name="passkey_status_missing">未生效</string>
+    <string name="passkey_status_inactive">未激活</string>
+    <string name="passkey_status_missing_scope">未生效：LSPosed 作用域缺少 %1$s</string>
+    <string name="passkey_status_inactive_summary">未激活：LSPosed 服务未连接</string>
     <string name="privilege_enabled_title">启用特权增强</string>
     <string name="privilege_enabled_summary">在系统进程里对选定应用隐藏 VPN 网络、代理应用与隧道网卡名</string>
     <string name="privilege_targets_title">要隐藏 VPN 的应用</string>

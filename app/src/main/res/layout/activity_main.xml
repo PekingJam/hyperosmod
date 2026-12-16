@@ -206,6 +206,16 @@
                             <include
                                 android:id="@+id/row_group_privilege"
                                 layout="@layout/row_apps" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginStart="18dp"
+                                android:background="?attr/colorOutlineVariant" />
+
+                            <include
+                                android:id="@+id/row_passkey_status"
+                                layout="@layout/row_status" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

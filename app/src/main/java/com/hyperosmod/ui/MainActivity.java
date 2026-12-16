@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
@@ -20,8 +21,11 @@ import com.hyperosmod.R;
 import com.hyperosmod.RootShell;
 import com.hyperosmod.data.Prefs;
 import com.hyperosmod.databinding.ActivityMainBinding;
+import com.hyperosmod.databinding.RowStatusBinding;
 import com.hyperosmod.databinding.RowSwitchBinding;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -337,8 +341,54 @@ public final class MainActivity extends AppCompatActivity {
                 Prefs.getBoolean(Keys.CUSTOM_THEME_ENABLED, false));
 
         updateThemeRow();
+        updatePasskeyStatus();
         pruneUninstalledTargets();
         refreshStatus();
+    }
+
+    /**
+     * Passkey 修复是常驻 Hook：没有开关，作用域齐全即随进程加载。
+     * 这里只报告 LSPosed 的连接状态与作用域是否齐全，不另外跑探测。
+     */
+    private void updatePasskeyStatus() {
+        RowStatusBinding row = binding.rowPasskeyStatus;
+        row.title.setText(R.string.passkey_status_title);
+        if (!App.isActivated()) {
+            applyPasskeyStatus(row, R.string.passkey_status_inactive,
+                    getString(R.string.passkey_status_inactive_summary), R.color.accent_red);
+            return;
+        }
+        List<String> scope = App.currentScope();
+        List<String> missing = new ArrayList<>();
+        addMissingScope(scope, missing, "system", "系统框架");
+        addMissingScope(scope, missing, "com.android.settings", "设置");
+        addMissingScope(scope, missing, "com.miui.securitycenter", "安全中心");
+        addMissingScope(scope, missing, "com.xiaomi.scanner", "扫一扫");
+        if (missing.isEmpty()) {
+            applyPasskeyStatus(row, R.string.passkey_status_running,
+                    getString(R.string.passkey_status_summary), R.color.accent_green);
+        } else {
+            applyPasskeyStatus(row, R.string.passkey_status_missing,
+                    getString(R.string.passkey_status_missing_scope,
+                            TextUtils.join("、", missing)),
+                    R.color.accent_amber);
+        }
+    }
+
+    private static void addMissingScope(List<String> scope, List<String> missing,
+                                        String packageName, String label) {
+        if (!scope.contains(packageName)) {
+            missing.add(label);
+        }
+    }
+
+    private void applyPasskeyStatus(RowStatusBinding row, int state, String summary,
+                                    int colorRes) {
+        int color = ContextCompat.getColor(this, colorRes);
+        row.statusText.setText(state);
+        row.statusText.setTextColor(color);
+        row.statusDot.setBackgroundTintList(ColorStateList.valueOf(color));
+        row.summary.setText(summary);
     }
 
     private void updateThemeRow() {

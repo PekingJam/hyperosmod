@@ -76,7 +76,7 @@ HyperOS 会阻止 GCM/FCM 广播唤醒处于 stopped 状态的应用，日志中
 - Hook `com.miui.securitycenter` 与 `com.xiaomi.scanner` 的相关逻辑；
 - 使用 DexKit 定位 HyperOS 混淆后的方法，需要设备为 **arm64-v8a**。
 
-> 该功能没有开关，属于常驻 Hook：只要 LSPosed 作用域包含 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner` 就会自动生效。
+> 该功能没有开关，属于常驻 Hook：只要 LSPosed 作用域包含 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner` 就会自动生效。应用「系统」页底部会显示它的状态：运行中 / 未生效（列出缺少的作用域）/ 未激活（LSPosed 未连接）。
 >
 > 该功能通常还需要开启基础 Google 服务（GMS）。
 
