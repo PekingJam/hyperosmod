@@ -28,8 +28,6 @@ final class InstallAutoAdd {
     private static final int INSTALL_SUCCEEDED = 1;
     /** Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND，SDK 里是 @hide。 */
     private static final int FLAG_RECEIVER_INCLUDE_BACKGROUND = 0x01000000;
-    /** Intent.FLAG_INCLUDE_STOPPED_PACKAGES。 */
-    private static final int FLAG_INCLUDE_STOPPED_PACKAGES = 0x00000020;
 
     private final XposedInterface xposed;
     private final ClassLoader classLoader;
@@ -61,59 +59,6 @@ final class InstallAutoAdd {
             return result;
         });
         Logs.i("auto-add: hooked InstallPackageHelper#handlePackagePostInstall");
-        try {
-            hookWakePathGate();
-        } catch (Throwable t) {
-            Logs.w("auto-add: wake-path gate hook failed", t);
-        }
-    }
-
-    /**
-     * HyperOS 在 {@code BroadcastQueueImpl#shouldSkipReceiver} 里以
-     * 「Security_WakePath Restrict」拦掉发往未运行应用的显式广播。模块进程被系统回收后
-     * 正是这种情况，所以只对这条自动加入广播放行，其余广播保持原样。
-     */
-    private void hookWakePathGate() {
-        Class<?> queue = Reflect.findClass(classLoader,
-                "com.android.server.am.BroadcastQueueImpl");
-        if (queue == null) {
-            return;
-        }
-        int hooked = 0;
-        for (Method method : queue.getDeclaredMethods()) {
-            if (!method.getName().equals("shouldSkipReceiver")
-                    || method.getReturnType() != String.class
-                    || method.getParameterCount() != 3) {
-                continue;
-            }
-            method.setAccessible(true);
-            xposed.hook(method)
-                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> {
-                        Object skip = chain.proceed();
-                        if (!(skip instanceof String)) {
-                            return skip;
-                        }
-                        Object record = chain.getArg(1);
-                        Object rawIntent = Reflect.getField(record, "intent");
-                        if (!(rawIntent instanceof Intent)) {
-                            return skip;
-                        }
-                        Intent intent = (Intent) rawIntent;
-                        if (Keys.ACTION_PACKAGE_INSTALLED.equals(intent.getAction())
-                                && MODULE_PACKAGE.equals(intent.getPackage())) {
-                            Logs.i("auto-add: bypassed wake-path skip (" + skip + ")");
-                            return null;
-                        }
-                        return skip;
-                    });
-            hooked++;
-        }
-        if (hooked == 0) {
-            Logs.w("auto-add: BroadcastQueueImpl#shouldSkipReceiver not found", null);
-        } else {
-            Logs.i("auto-add: hooked BroadcastQueueImpl#shouldSkipReceiver");
-        }
     }
 
     private static Method findPostInstall(Class<?> helper) {
@@ -177,7 +122,6 @@ final class InstallAutoAdd {
         intent.setPackage(MODULE_PACKAGE);
         intent.putExtra(Keys.EXTRA_PACKAGE, pkg);
         intent.addFlags(FLAG_RECEIVER_INCLUDE_BACKGROUND);
-        intent.addFlags(FLAG_INCLUDE_STOPPED_PACKAGES);
         try {
             context.sendBroadcast(intent);
             Logs.i("auto-add: announced new package " + pkg);
