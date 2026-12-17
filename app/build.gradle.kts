@@ -37,8 +37,8 @@ android {
         applicationId = "com.hyperosmod"
         minSdk = 34
         targetSdk = 36
-        versionCode = 134
-        versionName = "1.7.2"
+        versionCode = 135
+        versionName = "1.7.3"
 
         ndk {
             abiFilters += "arm64-v8a"
