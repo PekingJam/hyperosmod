@@ -284,9 +284,6 @@ public final class GroupSettingsActivity extends AppCompatActivity {
                             BlockedAppsActivity.MODE_PRIVILEGE_TARGETS);
                     startActivity(intent);
                 });
-        addSwitch(card, Keys.PRIVILEGE_AUTO_ADD,
-                R.string.privilege_auto_add_title,
-                R.string.privilege_auto_add_summary, true);
         privilegeHiddenAppsRow = addEntry(card, R.string.privilege_hidden_apps_title,
                 summaryOfPrivilegeHiddenApps(), v -> {
                     Intent intent = new Intent(this, BlockedAppsActivity.class);

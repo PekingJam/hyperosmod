@@ -55,12 +55,6 @@ public final class Keys {
     public static final String PRIVILEGE_ENABLED = "privilege_enabled";
     /** Set&lt;String&gt; 需要被隐藏 VPN 的目标应用。 */
     public static final String PRIVILEGE_TARGETS = "privilege_targets";
-    /** 安装完成后自动把新装应用加入 {@link #PRIVILEGE_TARGETS}。 */
-    public static final String PRIVILEGE_AUTO_ADD = "privilege_auto_add";
-    /** system_server 在全新安装完成后发给主模块的显式广播。 */
-    public static final String ACTION_PACKAGE_INSTALLED = "com.hyperosmod.action.PACKAGE_INSTALLED";
-    /** {@link #ACTION_PACKAGE_INSTALLED} 携带的新装包名。 */
-    public static final String EXTRA_PACKAGE = "package";
     /** Set&lt;String&gt; 需要从目标应用眼里消失的代理应用（sing-box / Clash 等）。 */
     public static final String PRIVILEGE_HIDDEN_APPS = "privilege_hidden_apps";
     /** 把 tun/ppp 接口名改成以 {@link #PRIVILEGE_IFACE_PREFIX} 开头的普通网卡名。 */

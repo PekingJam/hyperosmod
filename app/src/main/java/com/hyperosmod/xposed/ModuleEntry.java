@@ -38,11 +38,6 @@ public final class ModuleEntry extends XposedModule {
         } catch (Throwable t) {
             Logs.e("Failed to install privilege hooks", t);
         }
-        try {
-            new InstallAutoAdd(this, param.getClassLoader()).install();
-        } catch (Throwable t) {
-            Logs.e("Failed to install auto-add install hook", t);
-        }
     }
 
     @Override
