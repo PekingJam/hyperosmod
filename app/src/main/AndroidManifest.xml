@@ -43,5 +43,13 @@
             android:name=".ui.GroupSettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
+
+        <receiver
+            android:name=".InstallAutoAddReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.hyperosmod.action.PACKAGE_INSTALLED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

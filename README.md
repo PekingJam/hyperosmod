@@ -128,6 +128,10 @@ Enhancement，但实现选的是两个更稳定的出口，不绑定 `Connectivi
 应用看到的网络信息不变；设置走本模块既有的远程 SharedPreferences，开关与名单改动即时生效，
 不用重启系统。
 
+新装应用不用再回去手动补勾：「特权增强 → 新装应用自动加入」默认开启。`system_server` 在
+`InstallPackageHelper#handlePackagePostInstall` 之后判断全新安装成功，发一条显式广播给主模块，
+由它把包名写进目标名单（主模块自己、代理客户端和已在名单里的包跳过，更新已有应用不动）。
+
 「应用自己枚举网卡」（`NetworkInterface.getNetworkInterfaces()`）读的是内核，system_server 管
 不到：要挡住这一类检测，需要把目标应用也在 LSPosed 里勾进作用域，模块会在该进程里改名
 `tun*` 接口。开关在「特权增强 → 伪装隧道网卡名」。
@@ -295,6 +299,7 @@ app/src/main/
 │       ├── FcmPowerkeeperHooks.java # 电源管理中的 GMS 限制
 │       ├── PrivilegeHooks.java      # 特权增强：隐藏 VPN / 代理痕迹
 │       ├── PrivilegeState.java      # 目标 uid / 隐藏包 / 假网卡名判定
+│       ├── InstallAutoAdd.java      # 新装应用自动加入隐藏 VPN 名单
 │       └── NetworkInterfaceHooks.java # 目标应用进程内的网卡名伪装
 ├── java/io/github/howard20181/hyperpasskey/ # Passkey 修复（来自 HyperPasskey）
 └── resources/META-INF/xposed/

@@ -48,6 +48,8 @@
     <string name="privilege_targets_summary_zero">尚未选择需要隐藏 VPN 的应用</string>
     <string name="privilege_targets_summary">已对 %1$d 个应用隐藏</string>
     <string name="privilege_targets_picker_title">选择要隐藏 VPN 的应用</string>
+    <string name="privilege_auto_add_title">新装应用自动加入</string>
+    <string name="privilege_auto_add_summary">全新安装完成后自动加入上面的名单；代理应用和主模块自己除外，更新已有应用不受影响</string>
     <string name="privilege_hidden_apps_title">要一并藏起来的代理应用</string>
     <string name="privilege_hidden_apps_summary_zero">尚未选择：代理客户端仍会出现在目标应用的应用列表里</string>
     <string name="privilege_hidden_apps_summary">已对目标应用隐藏 %1$d 个应用</string>
