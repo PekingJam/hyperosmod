@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HyperOS Mod</string>
-    <string name="xposed_description">锁屏通知白名单、解锁后保留通知、自定义主题色，并阻止指定应用被更新。</string>
+    <string name="xposed_description">锁屏通知白名单、解锁后保留通知、自定义主题色、第三方主题安装，并阻止指定应用被更新。</string>
 
     <string name="status_title">模块状态</string>
     <string name="status_active">已连接 LSPosed</string>
@@ -73,6 +73,10 @@
 
     <string name="custom_theme_title">自定义主题色</string>
     <string name="custom_theme_summary">使用指定颜色生成 Monet 主题，而不是从壁纸取色</string>
+    <string name="allow_third_theme_title">允许安装第三方主题</string>
+    <string name="allow_third_theme_summary">跳过主题包的 DRM 校验；本地主题页没有导入入口时自动恢复「导入本地主题」按钮</string>
+    <string name="allow_third_theme_hint">开启后在主题壁纸 → 我的 → 主题 里导入 .mtz 文件即可安装；开关修改后重新打开主题商店生效。</string>
+    <string name="allow_third_theme_scope_missing">主题商店（com.android.thememanager）还没加入本模块的 LSPosed 作用域，请在 LSPosed 里勾选后重启主题商店</string>
     <string name="theme_color_title">主题颜色</string>
     <string name="theme_color_default">跟随壁纸</string>
     <string name="theme_color_restart_hint">修改后通常立即生效；若未生效，请重启系统界面。</string>
@@ -162,7 +166,7 @@
     <string name="open_lsposed_missing">没有找到 LSPosed 管理器</string>
 
     <string name="footer">HyperOS Mod v%1$s · LSPosed API 102</string>
-    <string name="footer_scope">静态作用域：系统框架、系统界面、小米运动健康</string>
+    <string name="footer_scope">推荐作用域：系统框架、系统界面、主题商店、小米运动健康（在 LSPosed 中按需勾选）</string>
 
     <string name="color_picker_title">选择主题色</string>
     <string name="color_hue">色相</string>

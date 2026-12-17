@@ -4,7 +4,7 @@
 
 功能来源：
 
-- 锁屏通知与主题色：参考 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)
+- 锁屏通知、主题色与第三方主题：参考 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler)
 - 小米运动健康勿扰同步：参考 [MiFitnessAdAway](https://github.com/hao1196561270/MiFitnessAdAway)
 - HyperOS Passkey 修复：整合自 [HyperPasskey](https://github.com/Howard20181/HyperPasskey)
 - FCM/GCM 推送修复：参考 [fcmfix](https://github.com/kooritea/fcmfix)
@@ -24,8 +24,11 @@
 | 功能 | 说明 |
 | --- | --- |
 | 自定义主题色 | 拦截 `ThemeOverlayController#createOverlays(int)`，用所选颜色替换壁纸取色，生成 Monet 主题。 |
+| 允许安装第三方主题 | 在主题商店进程里放行 `miui.drm.DrmManager#isLegal` 的 DRM 校验，并在 `system_server` 里只对主题校验流程放行；本地主题页没有导入入口时自动补回「从 SD 卡导入」按钮。可导入、应用没有小米官方授权的 `.mtz`。 |
 
 > 主题色修改后，模块会通知 SystemUI 重新计算主题，通常立即生效；如果没有生效，可以点击应用内的“重启系统界面”按钮（需要 Root），或手动重启 SystemUI。
+>
+> 第三方主题：在 LSPosed 作用域里勾选 `com.android.thememanager` 与 `system`，打开开关后重新打开主题壁纸，进入「我的 → 主题 → 从 SD 卡导入」选择 `.mtz` 安装。导入后应用前会走 DRM 校验，模块已放行该路径；开关修改后重新打开主题商店即可生效，不用重启设备。
 
 ### 应用更新保护
 
@@ -169,6 +172,7 @@ Google / Microsoft / Apple / TikTok 在跳过名单里。扫描结果按「包�
 ```text
 system
 com.android.systemui
+com.android.thememanager
 com.mi.health
 com.xiaomi.wearable
 com.android.settings
@@ -180,6 +184,7 @@ com.miui.powerkeeper
 建议按需勾选：
 
 - 使用锁屏/主题色：勾选 `com.android.systemui`；
+- 使用第三方主题：勾选 `system` 与 `com.android.thememanager`；
 - 使用应用更新保护：勾选 `system`；
 - 使用运动健康勿扰同步：勾选 `com.mi.health`（旧版另加 `com.xiaomi.wearable`）；
 - 使用 Passkey 修复：勾选 `system`、`com.android.settings`、`com.miui.securitycenter`、`com.xiaomi.scanner`；
@@ -205,6 +210,7 @@ com.miui.powerkeeper
 7. FCM 修复：选择“推送目标应用”，并在 LSPosed 作用域勾选 `system`、`com.miui.powerkeeper`；
 8. 开启“恢复勿扰模式同步”后，按提示给小米运动健康授予勿扰访问权限；
 9. 主题色修改后，点“重启系统界面”或手动重启 SystemUI（通常无需）。
+10. 第三方主题：在 LSPosed 勾选 `system` 与 `com.android.thememanager`，打开“允许安装第三方主题”，重新打开主题壁纸，在「我的 → 主题」里导入 `.mtz` 即可。
 
 ## 构建
 
@@ -288,6 +294,7 @@ app/src/main/
 │       ├── ModuleEntry.java         # libxposed API 102 入口
 │       ├── HookPrefs.java           # Hook 进程读取远程配置
 │       ├── SystemUiHooks.java       # 锁屏通知 + 主题色
+│       ├── ThirdPartyThemeHooks.java # 第三方主题：DRM 放行 + 本地导入入口恢复
 │       ├── UpdateGuard.java         # 应用更新保护
 │       ├── MiFitnessHooks.java      # 小米运动健康勿扰同步
 │       ├── TelephonyHooks.java      # 电话 / SIM 信息伪装
@@ -310,6 +317,15 @@ detector/                            # 独立的 VPN / 代理痕迹检测应用�
 ### 配置同步
 
 LSPosed API 102 提供远程 SharedPreferences。应用进程把配置写入自己的私有 SharedPreferences，并在 LSPosed service 连接后镜像到 `hyperosmod_prefs` 组；Hook 进程通过 `XposedInterface#getRemotePreferences()` 读取。
+
+### 第三方主题是怎么放行的
+
+参考 HyperCeiler 新版「允许使用第三方主题 + 恢复本地主题导入」的思路，但实现上不写死混淆方法名和资源 ID：
+
+- **主题商店进程**（`com.android.thememanager`）：`DrmManager.isLegal` 的所有重载在开关打开时直接返回 `DRM_SUCCESS`。主题详情的权限检查（`DrmService#q`）、应用前校验（`ApplyValidateThemeTask`、`ThemeApplyUtils`）、大图标和 MAML 校验最终都走 `isLegal`，一处覆盖全部路径；该进程中的 DRM 只用于主题素材，影响范围可控。
+- **系统进程**（`system_server`）：只 Hook `miui.drm.ThemeReceiver#validateTheme`，进入方法时在线程内置位，之后的 `isLegal` 才放行；退出方法立刻清掉。这样开机后的定期主题校验不会把第三方主题判为非法并恢复默认主题，也不会影响其它内容的 DRM 判断。
+- **本地导入入口**：Hook `androidx.fragment.app.Fragment#onResume`，只处理 `LocalThemeFragment`。原生「从 SD 卡导入」按钮存在就不干预；如果某个版本把它隐藏了，就按资源名 `me_theme_import_btn_layout` / `import_btn` 还原底部导入栏，并挂上 Fragment 自己的 `OnClickListener`，文件选择、导入、应用流程仍然走官方代码。
+- 两个进程里的 Hook 常驻安装，运行时读取 `allow_third_theme`，修改开关不用重启进程；作用域没有勾选 `com.android.thememanager` 时，模块会提示前往 LSPosed 勾选。
 
 ### 更新保护为什么放在 `InstallPackageHelper`
 

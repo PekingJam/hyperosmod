@@ -38,6 +38,11 @@ public final class ModuleEntry extends XposedModule {
         } catch (Throwable t) {
             Logs.e("Failed to install privilege hooks", t);
         }
+        try {
+            new ThirdPartyThemeHooks(this, param.getClassLoader()).installSystemServer();
+        } catch (Throwable t) {
+            Logs.e("Failed to install third-party theme system hooks", t);
+        }
     }
 
     @Override
@@ -52,6 +57,14 @@ public final class ModuleEntry extends XposedModule {
                 new SystemUiHooks(this, param.getClassLoader()).install();
             } catch (Throwable t) {
                 Logs.e("Failed to install SystemUI hooks", t);
+            }
+            return;
+        }
+        if ("com.android.thememanager".equals(packageName)) {
+            try {
+                new ThirdPartyThemeHooks(this, param.getClassLoader()).installThemeManager();
+            } catch (Throwable t) {
+                Logs.e("Failed to install third-party theme hooks", t);
             }
             return;
         }

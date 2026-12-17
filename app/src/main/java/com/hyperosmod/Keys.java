@@ -19,6 +19,12 @@ public final class Keys {
 
     /** SystemUI: override the Monet seed color. */
     public static final String CUSTOM_THEME_ENABLED = "custom_theme_enabled";
+
+    /**
+     * 允许安装 / 应用第三方主题：放行主题 DRM 校验，并在入口被隐藏时恢复本地导入按钮。
+     * 需要 system 与 com.android.thememanager 两个作用域。
+     */
+    public static final String ALLOW_THIRD_THEME = "allow_third_theme";
     /** SystemUI: ARGB seed color used when {@link #CUSTOM_THEME_ENABLED} is on. */
     public static final String CUSTOM_THEME_COLOR = "custom_theme_color";
 

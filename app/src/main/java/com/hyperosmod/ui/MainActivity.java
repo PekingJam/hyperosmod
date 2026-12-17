@@ -262,6 +262,17 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void bindThemeRows() {
+        bindSwitch(binding.rowAllowThirdTheme, Keys.ALLOW_THIRD_THEME,
+                R.string.allow_third_theme_title, R.string.allow_third_theme_summary);
+        binding.rowAllowThirdTheme.switchView.setOnCheckedChangeListener((button, checked) -> {
+            Prefs.setBoolean(Keys.ALLOW_THIRD_THEME, checked);
+            updateThirdThemeHint();
+            if (checked && !App.isInScope("com.android.thememanager")) {
+                Toast.makeText(this, R.string.allow_third_theme_scope_missing,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+
         bindSwitch(binding.rowCustomTheme, Keys.CUSTOM_THEME_ENABLED,
                 R.string.custom_theme_title, R.string.custom_theme_summary);
         binding.rowCustomTheme.switchView.setOnCheckedChangeListener((button, checked) -> {
@@ -337,9 +348,12 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void refreshAll() {
+        binding.rowAllowThirdTheme.switchView.setChecked(
+                Prefs.getBoolean(Keys.ALLOW_THIRD_THEME, false));
         binding.rowCustomTheme.switchView.setChecked(
                 Prefs.getBoolean(Keys.CUSTOM_THEME_ENABLED, false));
 
+        updateThirdThemeHint();
         updateThemeRow();
         updatePasskeyStatus();
         pruneUninstalledTargets();
@@ -389,6 +403,11 @@ public final class MainActivity extends AppCompatActivity {
         row.statusText.setTextColor(color);
         row.statusDot.setBackgroundTintList(ColorStateList.valueOf(color));
         row.summary.setText(summary);
+    }
+
+    private void updateThirdThemeHint() {
+        boolean enabled = Prefs.getBoolean(Keys.ALLOW_THIRD_THEME, false);
+        binding.thirdThemeHint.setVisibility(enabled ? View.VISIBLE : View.GONE);
     }
 
     private void updateThemeRow() {

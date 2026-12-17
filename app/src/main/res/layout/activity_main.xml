@@ -373,6 +373,16 @@
                             android:orientation="vertical">
 
                             <include
+                                android:id="@+id/row_allow_third_theme"
+                                layout="@layout/row_switch" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginStart="18dp"
+                                android:background="?attr/colorOutlineVariant" />
+
+                            <include
                                 android:id="@+id/row_custom_theme"
                                 layout="@layout/row_switch" />
 
@@ -387,6 +397,17 @@
                                 layout="@layout/row_color" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/third_theme_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/allow_third_theme_hint"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/theme_hint"
